@@ -1,0 +1,252 @@
+# Architecture — Sitio Público
+
+## Stack y versiones
+
+| Pieza | Uso | Nota |
+| --- | --- | --- |
+| **Astro 6** (output estático) | Framework del sitio, ruteo por páginas, islas | Instalado `^6.0.5`. Verifica la versión antes de usar APIs nuevas |
+| **React** (islas) | Secciones dinámicas hidratadas en cliente | `@astrojs/react` — **aún no instalado** |
+| **Tailwind CSS v4** | Estilos, tokens vía `@theme` | Instalado (`@tailwindcss/vite`). Unificado con el panel Laravel en v4 |
+| **GSAP** | Animaciones (usar vía skill `gsap-core`) | Instalado. Respeta `prefers-reduced-motion` |
+| **Iconify** | Iconos (`iconify-icon` / `@iconify/react`) | **Aún no instalado.** Ver §Iconos |
+| **TypeScript** | Tipado de toda la lógica y respuestas de API | `strict` (ya en `tsconfig.json`, alias `@/*` → `src/*`) |
+
+> **Dependencias de legado:** `axios` y `photoswipe` siguen en `package.json` por la versión
+> anterior. `axios` se retira junto con `src/lib/wordpress.js` (el cliente nuevo usa `fetch` nativo).
+> `photoswipe` solo se conserva si la galería de Instalaciones lo necesita; decídelo en la Fase 2.
+
+> **Video:** por límites del hosting/quota, el video puede venir como **archivo Cloudinary** o como
+> **embed externo (YouTube/Vimeo)**. Soporta ambos. Confirma la forma final del slot `video` cuando
+> se pueble → `TODO(backend)`.
+
+---
+
+## Estrategia de renderizado (decisión clave)
+
+**Astro estático + contenido CMS hidratado en cliente.**
+
+- La **cáscara** (layout, header, footer, estructura de la página, textos fijos, `<h1>`, meta tags) se prerenderiza estáticamente → buena base de SEO y carga rápida.
+- Las **secciones gestionadas por el admin** obtienen su data **en el cliente** desde la API y se renderizan al recibirla, con estados de carga (skeleton) y de error.
+
+**Por qué:** sin Node en el servidor no se puede reconstruir ahí; hornear la data en build obligaría a que un dev reconstruya en cada cambio del admin, lo que rompe su autonomía. El fetch en cliente mantiene el contenido siempre en vivo.
+
+**Cómo:** islas de React.
+- `client:load` para lo above-the-fold (hero de cada página).
+- `client:idle` para lo below-the-fold (resto de secciones). _Cambio del 2026-11-13:_ antes `client:visible`. Todas las islas de una página comparten una sola petición (el cliente la deduplica por ruta), así que hidratar al quedar libre el navegador no cuesta más red y evita que el visitante vea skeletons al hacer scroll.
+- La `<section>` es **estática** (cáscara) y la isla va dentro: el gate de `design-taste-frontend` mide `main > section`. Si la isla no tiene nada que mostrar renderiza `ui/Vacio` y el CSS oculta la sección entera (`.sec:has([data-vacio])`).
+- **Modo maqueta:** sin `PUBLIC_API_URL`, `lib/api.ts` responde con `lib/mocks.ts`. En ese modo `?mock=error` y `?mock=vacio` fuerzan los estados de error y vacío.
+
+Textos críticos para SEO (title, meta description, `<h1>` principal de cada página) deben ser **estáticos**, no depender del fetch en cliente.
+
+> Si en el futuro se agrega un webhook/CI que reconstruya y suba `dist/` al publicar contenido,
+> se podría migrar a fetch en build para mejor SEO. Por ahora: **cliente**.
+
+---
+
+## Patrón por página (regla general)
+
+**Cada página es autónoma y sigue el mismo patrón.** Agregar una página = repetir estos cinco pasos, no inventar uno nuevo:
+
+1. **Tipos** — define en `lib/types.ts` la interfaz de la data de esa página (derivada de la respuesta real de la API).
+2. **Método de API** — agrega un método tipado al cliente `lib/api.ts` (`api.getNosotros()`, etc.). Un método por endpoint.
+3. **Página Astro** — `src/pages/<pagina>.astro` compone la cáscara estática (SEO, `<h1>`, header, footer) e inserta las islas.
+4. **Islas** — una isla React por sección dinámica en `src/components/<pagina>/`, cada una con sus tres estados.
+5. **Registro** — anota los componentes nuevos en `ui-registry.md` y marca la página en `progress-tracker.md`.
+
+Cada isla dinámica maneja **tres estados**, siempre:
+1. **Cargando** → `Skeleton` con la forma aproximada del contenido (evita saltos de layout).
+2. **Error** → `SectionError` discreto; el resto de la página sigue funcionando.
+3. **Vacío o datos** → si el array/objeto viene vacío, **oculta la sección**; si no, renderiza.
+
+---
+
+## Estructura de carpetas
+
+> Esta es la estructura **objetivo**. Hoy `src/` tiene la versión de legado (componentes `.astro`
+> sueltos en `src/components/`, `layouts/Layout.astro`, `lib/wordpress.js`, una sola página). Ver
+> `ui-registry.md` §Legado.
+
+```
+sitio-publico/
+├── CLAUDE.md
+├── context/                      → Este documento y los demás archivos de contexto
+├── src/
+│   ├── pages/                    → Una ruta por página del sitio
+│   │   ├── index.astro           → Inicio        (/)
+│   │   ├── nosotros.astro        → Nosotros       (/nosotros)
+│   │   ├── servicios.astro       → Servicios      (/servicios)
+│   │   ├── inscripciones.astro   → Inscripciones  (/inscripciones)
+│   │   ├── instalaciones.astro   → Instalaciones  (/instalaciones)
+│   │   └── contacto.astro        → Contacto       (/contacto)
+│   ├── layouts/
+│   │   └── BaseLayout.astro       → <html lang="es">, head, SEO, header, footer
+│   ├── components/
+│   │   ├── home/                  → Islas de Inicio (Hero, Banners, PorQueElegir, Valores, VideoSection)
+│   │   ├── nosotros/              → Islas de Nosotros
+│   │   ├── servicios/             → …
+│   │   ├── inscripciones/         → Formulario de preinscripción
+│   │   ├── instalaciones/         → Galerías
+│   │   ├── contacto/              → Datos + mapa
+│   │   ├── layout/                → Header, Footer, Nav (compartidos)
+│   │   └── ui/                     → Icon, Skeleton, SectionError, Button… (primitivos)
+│   ├── lib/
+│   │   ├── api.ts                  → Cliente ÚNICO de la API de Laravel (con modo maqueta)
+│   │   ├── types.ts               → Interfaces de las respuestas de la API
+│   │   ├── mocks.ts               → Datos de ejemplo con la forma de la API
+│   │   ├── useApi.ts              → Hook de tres estados para las islas
+│   │   └── colegio.ts             → Datos fijos reales del colegio (cabecera, pie, enlaces)
+│   ├── styles/
+│   │   ├── global.css             → Tailwind v4 (@theme con los tokens de ui-tokens.md) + sistema base
+│   │   ├── home.css               → Estilos de las islas de Inicio
+│   │   └── paginas.css            → Estilos de las islas de las páginas interiores
+│   └── assets/                    → Imágenes/video propios que procesa Astro (`astro:assets`)
+├── public/                        → Assets estáticos propios del sitio (favicon, og-image…)
+│   ├── fotos/                     → Fotografías reales del colegio ya optimizadas (webp)
+│   └── assets/moments/            → "Momentos" de `design-taste-frontend` (se copian aquí; no se editan)
+├── .taste-skill/                  → Historial, perfil de Chrome y waivers del gate de la skill
+├── astro.config.mjs
+├── tsconfig.json
+└── .env                           → PUBLIC_API_URL (NUNCA se versiona con valores reales)
+```
+
+---
+
+## Límites del sistema
+
+| Carpeta | Responsabilidad |
+| --- | --- |
+| `src/pages/` | Cáscara estática de cada página + composición de islas. SEO aquí. |
+| `src/components/<pagina>/` | Islas dinámicas de esa página. Fetch + 3 estados + render. |
+| `src/components/ui/` | Primitivos reutilizables sin lógica de dominio. |
+| `src/components/layout/` | Header, Footer, Nav compartidos. |
+| `src/lib/api.ts` | **Único** punto de acceso a la API. |
+| `src/lib/types.ts` | Contratos tipados de la API. |
+| `src/styles/global.css` | Tokens y base Tailwind. Sin colores sueltos. |
+
+---
+
+## API: cliente y contrato
+
+**Envoltura uniforme** de toda respuesta:
+
+```ts
+interface ApiResponse<T> {
+  success: boolean;
+  data: T;
+}
+```
+
+**Cliente único** (`lib/api.ts`) — un método tipado por endpoint:
+
+```ts
+const BASE = import.meta.env.PUBLIC_API_URL;
+
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    headers: { Accept: "application/json" },
+    signal,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} en ${path}`);
+  const json = (await res.json()) as ApiResponse<T>;
+  if (!json.success) throw new Error(`API respondió success=false en ${path}`);
+  return json.data;
+}
+
+export const api = {
+  getHome:          (signal?: AbortSignal) => getJson<HomeData>("/home", signal),
+  // TODO(backend): confirmar rutas exactas de las demás páginas
+  getNosotros:      (signal?: AbortSignal) => getJson<NosotrosData>("/nosotros", signal),
+  getServicios:     (signal?: AbortSignal) => getJson<ServiciosData>("/servicios", signal),
+  getInstalaciones: (signal?: AbortSignal) => getJson<InstalacionesData>("/instalaciones", signal),
+  getContacto:      (signal?: AbortSignal) => getJson<ContactoData>("/contacto", signal),
+  // Preinscripción es POST y devuelve el PDF / referencia — confirmar contrato con backend
+  postPreinscripcion: (payload: PreinscripcionInput) => { /* TODO(backend) */ },
+};
+```
+
+### Mapa de endpoints
+
+| Endpoint | Método | Estado | Devuelve |
+| --- | --- | --- | --- |
+| `/home` | GET | **Confirmado** | `hero[]`, `video[]`, `banners[]`, `por_que_elegir`, `valores` |
+| `/nosotros` | GET | `TODO(backend)` | directivos, profesores |
+| `/servicios` | GET | `TODO(backend)` | clases, talleres, after class |
+| `/instalaciones` | GET | `TODO(backend)` | galerías (imagen/video) |
+| `/contacto` | GET | `TODO(backend)` | correo, teléfono, dirección, mapa |
+| preinscripción | POST | `TODO(backend)` | resultado + PDF descargable |
+
+### Forma confirmada de `/home` (referencia de tipado)
+
+```ts
+export interface MediaItem {
+  id: number;
+  url: string;          // URL Cloudinary lista para usar
+  alt: string;          // puede venir ""  → sin texto alternativo visible
+  titulo: string;       // puede venir ""
+  descripcion: string;  // puede venir ""
+}
+
+export interface Banner extends MediaItem {
+  enlace: string;       // ""  → el banner NO es clickeable
+}
+
+export interface Beneficio {
+  icono: string;        // EMOJI (ej. "📚")
+  titulo: string;
+  descripcion: string;
+}
+
+export interface PorQueElegir {
+  etiqueta: string;
+  titulo: string;
+  subtitulo: string;
+  cta_texto: string;    // ""  → no mostrar botón
+  beneficios: Beneficio[];
+}
+
+export interface ValorItem {
+  icono: string;        // NOMBRE ICONIFY (ej. "material-symbols:star-outline")
+  titulo: string;
+  descripcion: string;
+}
+
+export interface Valores {
+  etiqueta: string;
+  titulo: string;
+  subtitulo: string;
+  items: ValorItem[];
+}
+
+export interface VideoItem {
+  // TODO(backend): forma real cuando se pueble (Cloudinary vs embed YouTube/Vimeo)
+}
+
+export interface HomeData {
+  hero: MediaItem[];
+  video: VideoItem[];   // actualmente []  → no renderizar si vacío
+  banners: Banner[];
+  por_que_elegir: PorQueElegir;
+  valores: Valores;
+}
+```
+
+---
+
+## Iconos
+
+Dos formatos conviven en la data y un componente `ui/Icon` los distingue:
+
+- **Emoji** (ej. `beneficios[].icono = "📚"`): se renderiza tal cual como texto.
+- **Iconify** (ej. `valores.items[].icono = "material-symbols:star-outline"`): se renderiza con Iconify.
+
+Heurística: si el string **contiene `":"`** es un nombre Iconify; si no, es emoji. Centraliza esta lógica en `ui/Icon` y no la repartas por las secciones.
+
+---
+
+## Build y despliegue
+
+- **Salida estática:** `astro build` genera `dist/` **en local**. `astro.config.mjs` aún no declara `output: 'static'` de forma explícita (es el valor por defecto); decláralo en la Fase 0.
+- **Verificación en navegador:** el gate de `design-taste-frontend` corre sobre la página **compilada** (`--start dist/index.html --root dist`); reconstruye antes de cada corrida.
+- **No hay Node en el servidor** → se publica `dist/` (según el flujo del proyecto: git + `git pull` o subida directa). Confirma el mecanismo antes de publicar.
+- **`PUBLIC_API_URL`** se **hornea en el bundle** al compilar. Para producción, apunta a la API de producción (usa `.env` / `.env.production`). No commitees valores sensibles.
+- **CORS:** verifica que el origen del sitio esté permitido por el backend de producción.

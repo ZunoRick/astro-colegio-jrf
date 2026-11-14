@@ -1,0 +1,87 @@
+# Build Plan — Sitio Público
+
+Plan por fases. Principio rector: **construye una sección real de punta a punta antes de expandir el patrón.** No maquetes las seis páginas a la vez; valida el ciclo completo con Inicio y luego replica.
+
+---
+
+## Fase 0 — Fundaciones
+
+> El repo ya tiene un scaffold de Astro 6 con Tailwind v4 y GSAP, pero con código de **legado**
+> (ver `ui-registry.md` §Legado). La Fase 0 parte de ahí: completa lo que falta y retira lo viejo.
+
+- [x] Scaffold de Astro con Tailwind v4 y GSAP (ya existe).
+- [ ] Declarar `output: 'static'` explícito en `astro.config.mjs`.
+- [x] Integrar React (`@astrojs/react`) e Iconify. _(hecho en `test/Ai-solution-v2`; el detalle por tarea está en `progress-tracker.md`)_
+- [ ] `src/styles/global.css`: la paleta ya coincide; **faltan** tipografía (Baloo 2 + Nunito en lugar de Outfit + PT Sans), radios y sombras de `ui-tokens.md`. Quitar hex sueltos y utilidades de legado.
+- [ ] `.env` / `.env.example` con `PUBLIC_API_URL`.
+- [ ] Retirar `src/lib/wordpress.js` y la dependencia `axios`.
+- [ ] Copiar el kit de `design-taste-frontend` a `public/assets/` y armar el gate.
+- [ ] `lib/types.ts` — interfaces de `/home` (forma confirmada en `architecture.md`).
+- [ ] `lib/api.ts` — cliente único con `getHome()` y envoltura `{success,data}`.
+- [ ] `BaseLayout.astro` — `<html lang="es">`, `<head>` con SEO estático, `Header`, `Footer` (sustituye a `layouts/Layout.astro`).
+- [ ] Primitivos base: `ui/Icon`, `ui/Skeleton`, `ui/SectionError`, `ui/Button`.
+
+## Fase 0.5 — Página "en construcción" (index temporal)
+
+**Hecha y en producción:** https://colegiojesusromero.edu.mx/ (fuente: rama `main`, `src/pages/construccion.astro`, commit `930d285`). Landing temporal mientras se construye el sitio real. **Estática pura**, sin API. Se sustituye por Inicio cuando esté listo; sus tokens y activos ya quedan para el resto del sitio. No hay que reconstruirla: solo conservarla publicada hasta el relevo.
+
+- [x] Página con el diseño de marca (Baloo 2/Nunito, escudo, mascota Leo, franja de obra, botón con sombra sólida).
+- [x] Activos: `src/assets/img/escudo.webp` y `src/assets/img/mascota-obra.png` (este último solo en `main`; tráelo con `git show main:src/assets/img/mascota-obra.png` cuando una rama lo necesite).
+- [x] CTAs reales: correo (recorrido), teléfono, Facebook. Badge de "Inscripciones abiertas".
+- [x] Animaciones (flotación/giro/franja) con `prefers-reduced-motion`.
+- [x] **No** listar las secciones futuras del sitio.
+- [x] Textos con **1988** como año de fundación.
+- [ ] Relevo: cuando Inicio esté aprobado, publicar el sitio nuevo en su lugar.
+
+## Fase 1 — Inicio como slice de validación (endpoint confirmado)
+
+Objetivo: cerrar el ciclo completo con datos reales antes de escalar.
+
+- [ ] `src/pages/index.astro` — cáscara estática (SEO, `<h1>`, header, footer).
+- [ ] `Hero` (`client:load`) con sus **3 estados** y una animación GSAP simple (reduced-motion ok).
+- [ ] Validar contra la API real `/home`: fetch tipado → estados → render → animación → `astro build`.
+- [ ] Si el ciclo completo funciona, replicar el patrón en el resto de Inicio:
+  - [ ] `Banners` (`client:visible`) — `enlace===""` → no clickeable.
+  - [ ] `PorQueElegir` (`client:visible`) — grid de `beneficios` (ícono = emoji), CTA si `cta_texto!==""`.
+  - [ ] `Valores` (`client:visible`) — grid de `items` (ícono = Iconify).
+  - [ ] `VideoSection` (`client:visible`) — oculta si `video === []`.
+- [ ] Plan de la página con `design-taste-frontend` **antes** de maquetar (tipo de página, copy, fotografías, pantallas).
+- [ ] Pasada de componentes (`interface-design`), animación (`gsap-core`), feel (`emil-design-eng`), gate (`design-taste-frontend`), cierre (`impeccable`).
+- [ ] Retirar los componentes de legado que Inicio sustituye (ver `ui-registry.md` §Legado).
+- [ ] Registrar componentes y actualizar el tracker.
+
+## Fase 2 — Páginas restantes (mismo patrón)
+
+Para cada una: confirmar endpoint y forma con backend → tipos → método de API → página → islas → skills → registro. (Ver "patrón por página" en `architecture.md`.)
+
+- [ ] **Nosotros** (`/nosotros`) — directivos y profesores. `TODO(backend)`: endpoint + forma.
+- [ ] **Nuestros Servicios** (`/servicios`) — clases, talleres, after class. `TODO(backend)`.
+- [ ] **Instalaciones** (`/instalaciones`) — galerías imagen/video. `TODO(backend)`.
+- [ ] **Contacto** (`/contacto`) — correo, teléfono, dirección, mapa. `TODO(backend)`.
+
+## Fase 3 — Inscripciones (formulario → PDF)
+
+- [ ] **Inscripciones** (`/inscripciones`) — formulario de preinscripción.
+  - [ ] Validación en cliente antes de enviar.
+  - [ ] POST al backend; **el PDF lo genera Laravel** (dompdf). El sitio solo envía y recibe el resultado/enlace de descarga.
+  - [ ] Estados de envío: idle / enviando / éxito (con descarga) / error.
+  - [ ] `TODO(backend)`: contrato exacto del POST y forma de la respuesta (PDF inline, URL, o referencia).
+
+## Fase 4 — Pulido global y publicación
+
+- [ ] Navegación coherente entre páginas (header/footer, estados activos).
+- [ ] SEO por página (title, meta description, Open Graph, favicon, og-image).
+- [ ] Revisión de accesibilidad (headings, foco, teclado, contraste, reduced-motion).
+- [ ] Rendimiento (imágenes con aspect-ratio, hidratación mínima, sin CLS).
+- [ ] `PUBLIC_API_URL` de producción; verificar CORS.
+- [ ] `astro build` limpio → publicar `dist/` según el flujo del proyecto.
+
+---
+
+## Pendientes de confirmar con backend (`TODO(backend)`)
+
+1. Rutas exactas de `/nosotros`, `/servicios`, `/instalaciones`, `/contacto`.
+2. Forma de la data de cada una de esas páginas.
+3. Forma del slot `video` de Inicio cuando se pueble (Cloudinary vs embed).
+4. Contrato del POST de preinscripción y forma de la respuesta con el PDF.
+5. Mecanismo de publicación de `dist/` (git + `git pull` o subida directa) y origen(es) a permitir en CORS.

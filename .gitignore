@@ -29,3 +29,7 @@ pnpm-debug.log*
 .claude/
 .agents/
 credentials.md
+
+# design-taste-frontend: perfiles de Chrome y capturas de verificación
+.taste-skill/chrome-*
+shots/

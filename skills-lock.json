@@ -1,15 +1,26 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "astro": {
       "source": "astrolicious/agent-skills",
       "sourceType": "github",
-      "computedHash": "597a4587f30f1152d3ab2923e84db842a18604e09e16885ffa067730fb435d9d"
+      "computedHash": "b1d87243b317b82f2d3f99075410c7dcf5c3cd3e25640fca62692736407bb906"
+    },
+    "design-taste-frontend": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc"
+    },
+    "gsap-core": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "computedHash": "dfc8ba849fa8b81c8cc60964ee2a5fa8db4b2a2611801cf549a5b267b8284fa5"
     },
     "interface-design": {
       "source": "dammyjay93/interface-design",
       "sourceType": "github",
-      "computedHash": "d004c5e5e2e7132e1d64e9c2a339db7f7aaa69053a5c19cddc210dd35dd6fff5"
+      "computedHash": "5255d1a0afc788ba47886fe12eb1d774a94ac564cf9932b176e57f565157850e"
     }
   }
 }
