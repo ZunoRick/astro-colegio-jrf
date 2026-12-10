@@ -1,0 +1,2 @@
+# Apache / LiteSpeed: usa la página 404 del sitio
+ErrorDocument 404 /404.html

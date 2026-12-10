@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import imagenAvif from '@/assets/img/404.avif';
+import imagenWebp from '@/assets/img/404.webp';
+---
+
+<BaseLayout
+	title="Página no encontrada | Colegio Jesús Romero Flores"
+	description="La página que buscas no existe o cambió de dirección."
+>
+	<section
+		class="flex min-h-[calc(100svh-4.5rem)] flex-col items-center justify-center px-6 py-12 text-center"
+		aria-labelledby="titulo-404"
+	>
+		<picture data-enter>
+			<source srcset={imagenAvif.src} type="image/avif" />
+			<img
+				src={imagenWebp.src}
+				width={imagenWebp.width}
+				height={imagenWebp.height}
+				alt="Error 404: el león del colegio, pensativo, junto al número"
+				class="h-auto max-h-[52svh] w-full max-w-3xl object-contain"
+				fetchpriority="high"
+			/>
+		</picture>
+
+		<h1 id="titulo-404" data-enter class="mt-6 max-w-3xl text-balance font-display text-3xl font-extrabold text-azul sm:text-4xl">
+			¡Ups! Parece que esta página se fue de recreo y no encontramos el salón correcto.
+		</h1>
+		<p data-enter class="mt-3 max-w-md text-lg leading-relaxed text-texto/75">
+			Regresa al inicio para seguir explorando.
+		</p>
+		<div data-enter class="mt-8">
+			<a
+				href="/"
+				class="inline-block rounded-full bg-dorado px-7 py-3.5 font-display text-sm font-bold text-texto shadow-lg shadow-dorado/30 transition-all duration-200 hover:bg-dorado-oscuro active:scale-[0.97]"
+			>
+				Ir al inicio
+			</a>
+		</div>
+	</section>
+</BaseLayout>
+
+<script>
+	import { gsap } from 'gsap';
+
+	// Sin movimiento reducido: entrada única. Con él, todo queda visible y quieto.
+	gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+		gsap.from('[data-enter]', { y: 16, autoAlpha: 0, duration: 0.5, ease: 'power2.out', stagger: 0.08 });
+	});
+</script>

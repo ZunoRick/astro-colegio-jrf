@@ -24,6 +24,7 @@ Decisión del cliente: de las maquetas se eligió **`test/Ai-solution-v1` como r
 - ✅ Historia (`Historia.astro`) y galería del colegio (`GaleriaColegio.astro`, visor con **PhotoSwipe**: gestos, pellizco, zoom, teclado; proporciones medidas con miniatura de 120 px)
 - 🟨 Testimonios (**sección desactivada** desde 2026-12-09) (`Testimonios.astro`): slides con scroll-snap + modal con formulario (nombre, correo, estrellas, opinión). `TODO(backend)`: GET y POST sin contrato; hoy datos de ejemplo solo en dev y envío simulado (`api.getTestimonios` / `api.enviarTestimonio`). En producción sin datos la sección se oculta
 - ✅ Toast global reutilizable (`lib/toast.ts` + `#toaster` en `BaseLayout`): `mostrarToast(msg, {tipo})` para Contacto y Preinscripción
+- ✅ Página 404 (`pages/404.astro`) + `public/.htaccess` (`ErrorDocument`). Falta comprobar en el hosting real
 - ⬜ Gate completo de `design-taste-frontend`, pasada de `impeccable` y registro de waivers (solo se verificó con capturas a 1440 y 390)
 - ⬜ Prueba real en móvil del menú, del modal con varios banners y del cierre animado del modal
 - ⬜ Páginas Nosotros, Servicios, Instalaciones, Contacto, Inscripciones (siguen sin hacerse en esta rama)

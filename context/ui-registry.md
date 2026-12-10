@@ -111,6 +111,7 @@ Componentes `.astro` con `<script>` TypeScript (sin React por ahora). Colores so
 | Componente | Ruta | Patrón |
 | --- | --- | --- |
 | BaseLayout | `layouts/BaseLayout.astro` | `<html lang="es-MX">`, SEO básico, fuentes, enlace "Saltar al contenido", Header + `<main id="contenido">` + Footer |
+| Página 404 | `pages/404.astro` + `public/.htaccess` | Centrada sobre blanco: `<picture>` (avif + webp de `assets/img/404.*`), h1 azul, texto, botón dorado "Ir al inicio". Entrada GSAP con `matchMedia` |
 | Header | `components/layout/Header.astro` | Barra sticky `bg-azul-oscuro`; escudo + nombre, 5 enlaces con subrayado que se dibuja y `aria-current`, botón dorado "Inscripciones"; menú móvil con `aria-expanded` y `Esc` |
 | Footer | `components/layout/Footer.astro` | Marca + navegación + **contacto desde `/api/contenido/contacto`** (dirección con enlace a mapa, teléfonos, correos con etiqueta, horarios, redes solo si hay URL). Esqueleto → datos; error → enlace a `/contacto`; sin datos → columna oculta |
 | Hero | `components/home/Hero.astro` | Diseño v1: fondo azul, escudo con anillos, h1, CTAs, cifras de `historia.estadisticas` (ocultas si no hay). Entrada GSAP + bucles de ambiente + parallax del mouse; salida ligada al scroll. Todo en `matchMedia` (reduced-motion) |
