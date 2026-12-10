@@ -1,0 +1,229 @@
+---
+---
+
+<dialog
+	id="banner-modal"
+	aria-label="Avisos del colegio"
+	class="m-auto w-[min(92vw,28rem)] overflow-visible bg-transparent p-0 text-white backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+>
+	<div id="banner-card" class="relative overflow-hidden rounded-2xl bg-azul-oscuro shadow-2xl">
+		<button
+			id="banner-close"
+			type="button"
+			class="absolute right-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white transition-colors duration-200 hover:bg-black/80 active:scale-95"
+			aria-label="Cerrar aviso"
+		>
+			<svg
+				xmlns="http://www.w3.org/2000/svg"
+				width="16"
+				height="16"
+				fill="none"
+				viewBox="0 0 24 24"
+				stroke="currentColor"
+				stroke-width="2.5"
+				aria-hidden="true"
+			>
+				<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+			</svg>
+		</button>
+
+		<div id="banner-slides" class="relative"></div>
+
+		<!-- Barra inferior (v1): "Cerrar" y, si hay varios avisos, navegación -->
+		<div class="flex items-center justify-between gap-2 bg-azul-oscuro px-3 py-1">
+			<button
+				id="banner-close-pie"
+				type="button"
+				class="rounded-lg px-2 py-3 text-xs text-white/50 transition-colors hover:text-white"
+			>
+				Cerrar
+			</button>
+			<div id="banner-nav" class="hidden items-center">
+				<button
+					id="banner-prev"
+					type="button"
+					class="flex h-11 w-9 items-center justify-center text-white/70 transition-colors hover:text-white"
+					aria-label="Aviso anterior"
+				>
+					<span aria-hidden="true">←</span>
+				</button>
+				<div id="banner-dots" class="flex items-center"></div>
+				<button
+					id="banner-next"
+					type="button"
+					class="flex h-11 w-9 items-center justify-center text-white/70 transition-colors hover:text-white"
+					aria-label="Aviso siguiente"
+				>
+					<span aria-hidden="true">→</span>
+				</button>
+			</div>
+		</div>
+	</div>
+</dialog>
+
+<script>
+	import gsap from 'gsap';
+	import { api } from '@/lib/api';
+	import type { Banner } from '@/lib/types';
+
+	const modal = document.getElementById('banner-modal') as HTMLDialogElement | null;
+	const card = document.getElementById('banner-card');
+	const slidesEl = document.getElementById('banner-slides');
+	const nav = document.getElementById('banner-nav');
+	const dotsEl = document.getElementById('banner-dots');
+	const prev = document.getElementById('banner-prev');
+	const next = document.getElementById('banner-next');
+
+	const FLECHA =
+		'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path></svg>';
+
+	function slide(b: Banner) {
+		const wrap = document.createElement('div');
+		wrap.hidden = true;
+
+		const marco = document.createElement('div');
+		marco.className = 'relative';
+
+		const img = document.createElement('img');
+		img.src = b.url;
+		img.alt = b.alt || b.titulo || 'Aviso del colegio';
+		img.className = 'block max-h-[58svh] w-full bg-azul-oscuro object-contain';
+		marco.append(img);
+		wrap.append(marco);
+
+		if (b.titulo || b.descripcion || b.enlace) {
+			const panel = document.createElement('div');
+			panel.className =
+				'flex flex-col items-start bg-gradient-to-b from-azul to-azul-oscuro px-6 pb-6 pt-5';
+
+			const badge = document.createElement('div');
+			badge.className =
+				'mb-3 inline-flex items-center gap-1.5 rounded-full border border-dorado/40 bg-dorado/20 px-3 py-1';
+			badge.innerHTML =
+				'<span class="h-2 w-2 rounded-full bg-dorado motion-safe:animate-pulse"></span><span class="font-display text-[11px] font-bold uppercase tracking-widest text-dorado">Aviso importante</span>';
+			panel.append(badge);
+
+			if (b.titulo) {
+				const h = document.createElement('h2');
+				h.className = 'font-display text-2xl font-extrabold leading-tight text-white [text-wrap:balance] md:text-3xl';
+				h.textContent = b.titulo;
+				panel.append(h);
+			}
+			if (b.descripcion) {
+				const p = document.createElement('p');
+				p.className = 'mt-2 text-sm leading-relaxed text-white/80';
+				p.textContent = b.descripcion;
+				panel.append(p);
+			}
+			if (b.enlace) {
+				const a = document.createElement('a');
+				a.href = b.enlace;
+				if (/^https?:\/\//i.test(b.enlace) && !b.enlace.startsWith(location.origin)) {
+					a.target = '_blank';
+					a.rel = 'noopener noreferrer';
+				}
+				a.className =
+					'mt-5 inline-flex items-center gap-2 rounded-full bg-dorado px-6 py-3 font-display text-sm font-bold text-azul-oscuro shadow-lg transition-all duration-200 hover:bg-dorado-claro active:scale-95';
+				a.innerHTML = `Más información ${FLECHA}`;
+				panel.append(a);
+			}
+			wrap.append(panel);
+		}
+
+		return wrap;
+	}
+
+	function montar(banners: Banner[]) {
+		if (!modal || !card || !slidesEl || banners.length === 0) return;
+
+		const slides = banners.map(slide);
+		slidesEl.replaceChildren(...slides);
+		const dotBtns: HTMLButtonElement[] = [];
+		let actual = 0;
+
+		const ir = (n: number) => {
+			actual = (n + slides.length) % slides.length;
+			slides.forEach((s, i) => (s.hidden = i !== actual));
+			dotBtns.forEach((d, i) => d.setAttribute('aria-current', String(i === actual)));
+		};
+
+		if (slides.length > 1 && nav && dotsEl) {
+			banners.forEach((_, i) => {
+				const b = document.createElement('button');
+				b.type = 'button';
+				b.setAttribute('aria-label', `Ver aviso ${i + 1} de ${banners.length}`);
+				b.className = 'group flex h-11 w-7 items-center justify-center';
+				b.innerHTML =
+					'<span aria-hidden="true" class="block h-2.5 w-2.5 rounded-full bg-white/35 transition-all duration-200 group-hover:bg-white/70 group-aria-[current=true]:w-6 group-aria-[current=true]:bg-dorado"></span>';
+				b.addEventListener('click', () => ir(i));
+				dotBtns.push(b);
+			});
+			dotsEl.replaceChildren(...dotBtns);
+			nav.classList.remove('hidden');
+			nav.classList.add('flex');
+			prev?.addEventListener('click', () => ir(actual - 1));
+			next?.addEventListener('click', () => ir(actual + 1));
+		}
+		ir(0);
+
+		const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let cerrando = false;
+
+		const cerrar = () => {
+			if (cerrando || !modal.open) return;
+			if (reducido) return modal.close();
+			cerrando = true;
+			gsap.to(card, { opacity: 0, y: 30, scale: 0.93, duration: 0.3, ease: 'power2.in' });
+			gsap.to(modal, {
+				'--fondo': 0,
+				duration: 0.35,
+				ease: 'power2.in',
+				onComplete: () => {
+					cerrando = false;
+					modal.close();
+				},
+			});
+		};
+
+		document.getElementById('banner-close')?.addEventListener('click', cerrar);
+		document.getElementById('banner-close-pie')?.addEventListener('click', cerrar);
+		modal.addEventListener('click', (e) => {
+			if (e.target === modal) cerrar();
+		});
+		modal.addEventListener('cancel', (e) => {
+			e.preventDefault();
+			cerrar();
+		});
+
+		const abrir = () => {
+			if (modal.open) return;
+			modal.showModal();
+			if (reducido) return;
+			gsap.fromTo(modal, { '--fondo': 0 }, { '--fondo': 1, duration: 0.35, ease: 'power2.out' });
+			gsap.fromTo(
+				card,
+				{ opacity: 0, y: 50, scale: 0.92 },
+				{ opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'power3.out', delay: 0.1, clearProps: 'all' },
+			);
+		};
+
+		const probe = new Image();
+		probe.onload = () => setTimeout(abrir, 250);
+		probe.onerror = () => {};
+		probe.src = banners[0].url;
+	}
+
+	api
+		.getInicio()
+		.then((d) => montar((d.banners ?? []).filter((b) => b.url)))
+		.catch(() => {});
+</script>
+
+<style>
+	#banner-modal {
+		--fondo: 1;
+	}
+	#banner-modal::backdrop {
+		opacity: var(--fondo);
+	}
+</style>

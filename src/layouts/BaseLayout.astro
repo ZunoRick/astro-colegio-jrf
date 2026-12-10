@@ -1,0 +1,56 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = 'Colegio Jesús Romero Flores',
+	description = 'Formando el carácter, el conocimiento y el corazón de los líderes del mañana. Escuela primaria en CDMX desde 1988.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-MX">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#132f61" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title}</title>
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=PT+Sans:wght@400;700&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+
+	<body class="flex min-h-screen flex-col">
+		<a
+			href="#contenido"
+			class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-dorado focus:px-4 focus:py-2 focus:font-display focus:font-bold focus:text-texto"
+		>
+			Saltar al contenido
+		</a>
+		<Header />
+		<main id="contenido" class="flex-1">
+			<slot />
+		</main>
+		<Footer />
+		<!-- Avisos (toast): popover para quedar por encima de cualquier <dialog> abierto. Ver lib/toast.ts -->
+		<div
+			id="toaster"
+			popover="manual"
+			aria-label="Notificaciones"
+			class="pointer-events-none inset-auto bottom-4 left-4 right-4 m-0 flex w-auto flex-col gap-3 overflow-visible border-0 bg-transparent p-0 sm:left-auto sm:right-6 sm:w-[24rem]"
+		>
+		</div>
+	</body>
+</html>

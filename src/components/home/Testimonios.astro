@@ -1,0 +1,304 @@
+---
+const ESTRELLA =
+	'M11.48 3.5a.56.56 0 0 1 1.04 0l2.13 5.11a.56.56 0 0 0 .47.35l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 0 0-.19.56l1.29 5.39a.56.56 0 0 1-.84.61l-4.73-2.89a.56.56 0 0 0-.58 0L6.98 20.54a.56.56 0 0 1-.84-.61l1.29-5.39a.56.56 0 0 0-.18-.56l-4.2-3.6a.56.56 0 0 1 .32-.99l5.52-.44a.56.56 0 0 0 .48-.35L11.48 3.5Z';
+const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
+---
+
+<section id="testimonios" class="relative overflow-x-clip bg-azul-oscuro" aria-labelledby="testimonios-titulo" hidden>
+	<div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col justify-center px-6 py-20">
+		<div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+			<div id="test-cabecera" class="max-w-2xl">
+				<p class="mb-5 font-display text-sm font-semibold uppercase tracking-[0.2em] text-dorado">Lo que dicen las familias</p>
+				<h2 id="testimonios-titulo" class="font-display text-3xl font-extrabold leading-tight text-white [text-wrap:balance] lg:text-4xl">
+					Familias que confían en nosotros
+				</h2>
+			</div>
+
+			<div class="flex items-center gap-3">
+				<button
+					type="button"
+					data-abrir-testimonio
+					class="inline-flex items-center gap-2 rounded-full bg-dorado px-6 py-3 font-display text-sm font-bold text-texto transition-all duration-200 hover:bg-dorado-claro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dorado active:scale-[0.97]"
+				>
+					Comparte tu opinión
+				</button>
+				<div class="flex gap-2">
+					<button id="test-prev" type="button" aria-label="Testimonios anteriores" class="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition-[transform,opacity,background-color,color] duration-200 hover:bg-white hover:text-azul-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dorado active:scale-95 disabled:pointer-events-none disabled:opacity-35">
+						<span aria-hidden="true">←</span>
+					</button>
+					<button id="test-next" type="button" aria-label="Más testimonios" class="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition-[transform,opacity,background-color,color] duration-200 hover:bg-white hover:text-azul-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dorado active:scale-95 disabled:pointer-events-none disabled:opacity-35">
+						<span aria-hidden="true">→</span>
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Slides horizontales con scroll-snap -->
+		<div
+			id="test-track"
+			role="region"
+			aria-roledescription="carrusel"
+			aria-label="Testimonios de familias"
+			tabindex="0"
+			class="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-5 overflow-x-auto scroll-smooth px-6 pb-4 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dorado motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
+		>
+		</div>
+	</div>
+</section>
+
+<!-- Modal: fuera de la sección para que funcione aunque esta esté oculta -->
+<dialog
+	id="test-modal"
+	aria-labelledby="test-modal-titulo"
+	class="m-auto w-[min(92vw,30rem)] overflow-visible rounded-3xl bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+>
+	<form id="test-form" class="relative rounded-3xl bg-white p-6 shadow-2xl sm:p-8" novalidate>
+		<button
+			id="test-cerrar"
+			type="button"
+			aria-label="Cerrar formulario"
+			class="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-texto/50 transition-colors hover:bg-gris hover:text-texto focus-visible:outline-2 focus-visible:outline-azul active:scale-95"
+		>
+			<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12"></path></svg>
+		</button>
+
+		<h2 id="test-modal-titulo" class="mb-1 pr-10 font-display text-2xl font-extrabold text-azul">Comparte tu opinión</h2>
+		<p class="mb-6 text-sm text-texto/60">Cuéntanos tu experiencia en el colegio.</p>
+
+		<div class="space-y-5">
+			<div>
+				<label for="tf-nombre" class="mb-1.5 block font-display text-sm font-semibold text-texto">Nombre</label>
+				<input id="tf-nombre" name="nombre" type="text" required maxlength="80" autocomplete="name" class="campo w-full rounded-xl border border-azul/20 bg-white px-4 py-3 text-base outline-none transition-[border-color,box-shadow] focus:border-azul focus:ring-4 focus:ring-azul/15" />
+				<p class="error mt-1 hidden text-sm text-red-700" data-error="nombre">Escribe tu nombre.</p>
+			</div>
+
+			<div>
+				<label for="tf-correo" class="mb-1.5 block font-display text-sm font-semibold text-texto">Correo electrónico</label>
+				<input id="tf-correo" name="correo" type="email" required maxlength="120" autocomplete="email" inputmode="email" class="campo w-full rounded-xl border border-azul/20 bg-white px-4 py-3 text-base outline-none transition-[border-color,box-shadow] focus:border-azul focus:ring-4 focus:ring-azul/15" />
+				<p class="mt-1 text-xs text-texto/50">No se publica; solo lo usamos si necesitamos contactarte.</p>
+				<p class="error mt-1 hidden text-sm text-red-700" data-error="correo">Escribe un correo válido.</p>
+			</div>
+
+			<fieldset>
+				<legend class="mb-1.5 font-display text-sm font-semibold text-texto">Calificación</legend>
+				<div class="estrellas flex flex-row-reverse items-center justify-end gap-0.5">
+					{
+						[5, 4, 3, 2, 1].map((n) => (
+							<>
+								<input id={`tf-est-${n}`} type="radio" name="calificacion" value={n} class="sr-only" />
+								<label for={`tf-est-${n}`} title={NOMBRES[n]} class="cursor-pointer rounded-lg p-1">
+									<svg viewBox="0 0 24 24" class="h-9 w-9 fill-transparent stroke-dorado-oscuro/60 transition-[fill,stroke,transform] duration-150" stroke-width="1.5" aria-hidden="true">
+										<path stroke-linecap="round" stroke-linejoin="round" d={ESTRELLA} />
+									</svg>
+									<span class="sr-only">{n} {n === 1 ? 'estrella' : 'estrellas'}: {NOMBRES[n]}</span>
+								</label>
+							</>
+						))
+					}
+				</div>
+				<p class="error mt-1 hidden text-sm text-red-700" data-error="calificacion">Elige una calificación.</p>
+			</fieldset>
+
+			<div>
+				<label for="tf-opinion" class="mb-1.5 block font-display text-sm font-semibold text-texto">Tu opinión</label>
+				<textarea id="tf-opinion" name="opinion" rows="4" required minlength="10" maxlength="600" class="campo w-full resize-y rounded-xl border border-azul/20 bg-white px-4 py-3 text-base outline-none transition-[border-color,box-shadow] focus:border-azul focus:ring-4 focus:ring-azul/15"></textarea>
+				<div class="mt-1 flex justify-between gap-3">
+					<p class="error hidden text-sm text-red-700" data-error="opinion">Cuéntanos un poco más (mínimo 10 caracteres).</p>
+					<p id="tf-contador" class="ml-auto text-xs text-texto/50" aria-hidden="true">0 / 600</p>
+				</div>
+			</div>
+		</div>
+
+		<button
+			id="test-enviar"
+			type="submit"
+			class="mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-azul px-7 py-3.5 font-display text-base font-bold text-white shadow-lg shadow-azul/20 transition-all duration-200 hover:bg-azul-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azul active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+		>
+			Enviar opinión
+		</button>
+	</form>
+</dialog>
+
+<style>
+	/* Estrellas: las del valor elegido y las anteriores se rellenan (DOM en orden inverso). */
+	.estrellas input:checked ~ label svg,
+	.estrellas label:hover svg,
+	.estrellas label:hover ~ label svg {
+		fill: var(--color-dorado);
+		stroke: var(--color-dorado-oscuro);
+	}
+	.estrellas label:active svg {
+		transform: scale(0.9);
+	}
+	.estrellas input:focus-visible + label {
+		outline: 2px solid var(--color-azul);
+		outline-offset: 2px;
+	}
+	.campo[aria-invalid='true'] {
+		border-color: #b91c1c;
+	}
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import { api } from '@/lib/api';
+	import { el, estrellas, limpio } from '@/lib/dom';
+	import { mostrarToast } from '@/lib/toast';
+	import type { Testimonio } from '@/lib/types';
+
+	const seccion = document.getElementById('testimonios');
+	const track = document.getElementById('test-track');
+	const prev = document.getElementById('test-prev') as HTMLButtonElement | null;
+	const next = document.getElementById('test-next') as HTMLButtonElement | null;
+	const modal = document.getElementById('test-modal') as HTMLDialogElement | null;
+	const form = document.getElementById('test-form') as HTMLFormElement | null;
+	const enviar = document.getElementById('test-enviar') as HTMLButtonElement | null;
+
+	const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	/* ---------- Slides ---------- */
+
+	function actualizarFlechas() {
+		if (!track || !prev || !next) return;
+		const max = track.scrollWidth - track.clientWidth - 2;
+		prev.disabled = track.scrollLeft <= 2;
+		next.disabled = track.scrollLeft >= max;
+		// Si todo cabe, las flechas sobran.
+		const cabe = max <= 0;
+		prev.parentElement?.classList.toggle('hidden', cabe);
+	}
+
+	function mover(dir: 1 | -1) {
+		if (!track) return;
+		const tarjeta = track.firstElementChild as HTMLElement | null;
+		const paso = (tarjeta?.offsetWidth ?? track.clientWidth) + 20;
+		track.scrollBy({ left: dir * paso, behavior: reducido() ? 'auto' : 'smooth' });
+	}
+
+	prev?.addEventListener('click', () => mover(-1));
+	next?.addEventListener('click', () => mover(1));
+	track?.addEventListener('scroll', actualizarFlechas, { passive: true });
+	window.addEventListener('resize', actualizarFlechas);
+	track?.addEventListener('keydown', (e) => {
+		if (e.key === 'ArrowRight') (e.preventDefault(), mover(1));
+		if (e.key === 'ArrowLeft') (e.preventDefault(), mover(-1));
+	});
+
+	function pintar(lista: Testimonio[]) {
+		if (!track || !seccion) return;
+		track.replaceChildren(
+			...lista.map((t, i) => {
+				const card = el(
+					'article',
+					'test-card flex w-[85%] shrink-0 snap-start flex-col rounded-2xl border border-azul/5 bg-white p-9 shadow-sm sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]',
+				);
+				card.setAttribute('aria-roledescription', 'diapositiva');
+				card.setAttribute('aria-label', `${i + 1} de ${lista.length}`);
+				card.append(estrellas(t.calificacion));
+				const cita = el('blockquote', 'mt-5 flex-1 text-xl leading-relaxed text-texto [text-wrap:pretty]');
+				cita.textContent = `“${limpio(t.opinion)}”`;
+				card.append(cita);
+
+				const pie = el('div', 'mt-8 flex items-center gap-3');
+				const inicial = el('span', 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-azul font-display text-base font-bold text-white', limpio(t.nombre).charAt(0).toUpperCase());
+				inicial.setAttribute('aria-hidden', 'true');
+				pie.append(inicial, el('p', 'font-display text-sm font-bold text-azul', limpio(t.nombre)));
+				card.append(pie);
+				return card;
+			}),
+		);
+		seccion.removeAttribute('hidden');
+		actualizarFlechas();
+	}
+
+	/* ---------- Modal + formulario ---------- */
+
+	const campo = (n: string) => form?.elements.namedItem(n) as HTMLInputElement | RadioNodeList | null;
+	const mensaje = (n: string) => form?.querySelector<HTMLElement>(`[data-error="${n}"]`);
+
+	function marcar(nombre: string, malo: boolean) {
+		mensaje(nombre)?.classList.toggle('hidden', !malo);
+		const c = campo(nombre);
+		if (c && 'setAttribute' in c) c.setAttribute('aria-invalid', String(malo));
+	}
+
+	function valido(): boolean {
+		if (!form) return false;
+		const f = new FormData(form);
+		const nombre = String(f.get('nombre') ?? '').trim();
+		const correo = String(f.get('correo') ?? '').trim();
+		const opinion = String(f.get('opinion') ?? '').trim();
+		const cal = Number(f.get('calificacion') ?? 0);
+
+		const errores: Record<string, boolean> = {
+			nombre: nombre.length < 2,
+			correo: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo),
+			calificacion: !(cal >= 1 && cal <= 5),
+			opinion: opinion.length < 10,
+		};
+		for (const [k, malo] of Object.entries(errores)) marcar(k, malo);
+		const primero = Object.keys(errores).find((k) => errores[k]);
+		if (primero) {
+			const objetivo = primero === 'calificacion' ? form.querySelector<HTMLElement>('#tf-est-1') : (campo(primero) as HTMLElement | null);
+			objetivo?.focus();
+		}
+		return !primero;
+	}
+
+	document.querySelectorAll('[data-abrir-testimonio]').forEach((b) =>
+		b.addEventListener('click', () => {
+			modal?.showModal();
+			if (!reducido() && form) gsap.from(form, { y: 24, scale: 0.97, autoAlpha: 0, duration: 0.35, ease: 'power3.out', clearProps: 'all' });
+		}),
+	);
+	document.getElementById('test-cerrar')?.addEventListener('click', () => modal?.close());
+	modal?.addEventListener('click', (e) => {
+		if (e.target === modal) modal.close();
+	});
+
+	const opinionEl = document.getElementById('tf-opinion') as HTMLTextAreaElement | null;
+	const contador = document.getElementById('tf-contador');
+	opinionEl?.addEventListener('input', () => {
+		if (contador) contador.textContent = `${opinionEl.value.length} / 600`;
+	});
+	// Al corregir un campo se limpia su error.
+	form?.addEventListener('input', (e) => {
+		const n = (e.target as HTMLInputElement).name;
+		if (n) marcar(n, false);
+	});
+
+	form?.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		if (!form || !enviar || !valido()) return;
+		const f = new FormData(form);
+		enviar.disabled = true;
+		enviar.textContent = 'Enviando…';
+		try {
+			await api.enviarTestimonio({
+				nombre: String(f.get('nombre')).trim(),
+				correo: String(f.get('correo')).trim(),
+				calificacion: Number(f.get('calificacion')),
+				opinion: String(f.get('opinion')).trim(),
+			});
+			modal?.close();
+			form.reset();
+			if (contador) contador.textContent = '0 / 600';
+			mostrarToast('¡Gracias por tu opinión! La revisaremos antes de publicarla.');
+		} catch {
+			mostrarToast('No pudimos enviar tu opinión. Inténtalo de nuevo.', { tipo: 'error' });
+		} finally {
+			enviar.disabled = false;
+			enviar.textContent = 'Enviar opinión';
+		}
+	});
+
+	/* ---------- Datos ---------- */
+
+	api
+		.getTestimonios()
+		.then((lista) => {
+			const validos = lista.filter((t) => t.opinion && t.nombre);
+			if (validos.length) pintar(validos);
+		})
+		.catch(() => {});
+</script>

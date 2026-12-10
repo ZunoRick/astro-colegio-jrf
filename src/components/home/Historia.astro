@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import escudo from '@/assets/img/escudoJRF.webp';
+---
+
+<section id="historia" class="relative overflow-x-clip bg-white" aria-labelledby="historia-titulo">
+	<div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col justify-center px-6 py-20">
+		<div class="grid items-start gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+			<!-- Texto (API) -->
+			<div id="historia-contenido" aria-busy="true">
+				<div id="historia-skeleton" class="animate-pulse space-y-4" aria-hidden="true">
+					<div class="h-4 w-40 rounded bg-azul/10"></div>
+					<div class="h-10 w-4/5 rounded bg-azul/10"></div>
+					<div class="h-28 w-full rounded bg-azul/10"></div>
+					<div class="h-28 w-full rounded bg-azul/10"></div>
+				</div>
+			</div>
+
+			<!-- Escudo + dato destacado -->
+			<div id="historia-visual" class="relative mx-auto w-full max-w-sm lg:max-w-md">
+				<div class="absolute inset-0 scale-110 rounded-full bg-azul-suave" aria-hidden="true"></div>
+				<Image
+					src={escudo}
+					alt="Escudo del Colegio Jesús Romero Flores"
+					width={420}
+					height={420}
+					widths={[280, 420, 560]}
+					sizes="(min-width: 1024px) 448px, 384px"
+					class="relative z-10 mx-auto h-auto w-full object-contain drop-shadow-xl"
+				/>
+				<div
+					id="historia-destacado"
+					class="absolute bottom-0 left-0 z-20 hidden rounded-2xl bg-dorado px-5 py-3 text-texto shadow-xl sm:px-6 sm:py-4"
+				>
+					<p id="historia-num" class="font-display text-3xl font-extrabold leading-none"></p>
+					<p id="historia-num-texto" class="mt-1 max-w-[9rem] font-display text-sm font-semibold leading-snug"></p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { api } from '@/lib/api';
+	import { el, limpio } from '@/lib/dom';
+	import type { Historia } from '@/lib/types';
+
+	const seccion = document.getElementById('historia');
+	const cont = document.getElementById('historia-contenido');
+
+	const CHECK =
+		'<svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+	function pintar(d: Historia) {
+		if (!cont) return;
+		const nodos: HTMLElement[] = [];
+
+		if (d.etiqueta) {
+			nodos.push(el('p', 'mb-5 font-display text-sm font-semibold uppercase tracking-[0.2em] text-azul-claro', limpio(d.etiqueta)));
+		}
+
+		if (d.titulo || d.titulo_acento) {
+			const h = el('h2', 'mb-6 font-display text-3xl font-extrabold leading-tight text-azul [text-wrap:balance] lg:text-4xl');
+			h.id = 'historia-titulo';
+			if (d.titulo) h.append(document.createTextNode(limpio(d.titulo) + ' '));
+			if (d.titulo_acento) h.append(el('span', 'text-azul-claro', limpio(d.titulo_acento)));
+			nodos.push(h);
+		}
+
+		// Los párrafos van separados por una línea en blanco.
+		const parrafos = (d.descripcion ?? '')
+			.split(/\n{2,}/)
+			.map(limpio)
+			.filter(Boolean);
+		if (parrafos.length) {
+			const bloque = el('div', 'mb-8 max-w-xl space-y-4');
+			for (const p of parrafos) bloque.append(el('p', 'text-lg leading-relaxed text-texto/80 [text-wrap:pretty]', p));
+			nodos.push(bloque);
+		}
+
+		const checks = (d.checklist ?? []).filter((c) => c.texto);
+		if (checks.length) {
+			const ul = el('ul', 'mb-9 grid max-w-xl gap-3 sm:grid-cols-2');
+			for (const c of checks) {
+				const li = el('li', 'flex items-start gap-3 text-[0.95rem] leading-snug text-texto');
+				const marca = el('span', 'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-dorado text-texto');
+				marca.innerHTML = CHECK;
+				li.append(marca, el('span', '', limpio(c.texto)));
+				ul.append(li);
+			}
+			nodos.push(ul);
+		}
+
+		if (d.cta_texto) {
+			const a = el(
+				'a',
+				'inline-flex items-center gap-2 rounded-full bg-azul px-7 py-3.5 font-display text-sm font-bold text-white shadow-lg shadow-azul/20 transition-all duration-200 hover:bg-azul-oscuro active:scale-[0.97]',
+				`${limpio(d.cta_texto)} →`,
+			);
+			(a as HTMLAnchorElement).href = '/contacto';
+			nodos.push(a);
+		}
+
+		if (d.destacado?.numero) {
+			const caja = document.getElementById('historia-destacado');
+			const num = document.getElementById('historia-num');
+			const txt = document.getElementById('historia-num-texto');
+			if (caja && num && txt) {
+				num.textContent = d.destacado.numero;
+				txt.textContent = limpio(d.destacado.texto ?? '');
+				caja.classList.remove('hidden');
+			}
+		}
+
+		if (nodos.length === 0) return seccion?.setAttribute('hidden', '');
+		if (!d.titulo && !d.titulo_acento) seccion?.removeAttribute('aria-labelledby');
+		cont.replaceChildren(...nodos);
+	}
+
+	api
+		.getInicio()
+		.then((d) => (d.historia ? pintar(d.historia) : seccion?.setAttribute('hidden', '')))
+		.catch(() => seccion?.setAttribute('hidden', ''))
+		.finally(() => cont?.setAttribute('aria-busy', 'false'));
+</script>

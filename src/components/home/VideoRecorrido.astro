@@ -1,0 +1,166 @@
+---
+---
+
+<section
+	id="recorrido"
+	class="relative overflow-x-clip bg-white"
+	aria-labelledby="recorrido-titulo"
+	hidden
+>
+	<div class="flex min-h-screen flex-col justify-center py-16">
+	<div class="mx-auto w-full max-w-7xl px-6">
+		<div id="recorrido-texto" class="mb-8 max-w-2xl">
+			<p class="mb-5 font-display text-sm font-semibold uppercase tracking-[0.2em] text-azul-claro">Recorrido</p>
+			<h2
+				id="recorrido-titulo"
+				class="font-display text-3xl font-extrabold leading-tight text-azul [text-wrap:balance] lg:text-4xl"
+			>
+			</h2>
+			<p id="recorrido-desc" class="mt-4 text-lg leading-relaxed text-texto/80 [text-wrap:pretty]" hidden></p>
+		</div>
+	</div>
+
+	<div
+		id="recorrido-marco"
+		class="relative aspect-[4/3] w-full overflow-hidden bg-azul-oscuro sm:aspect-video lg:aspect-video lg:max-h-[78vh]"
+	>
+			<video
+				id="recorrido-video"
+				class="absolute inset-0 h-full w-full object-cover"
+				muted
+				loop
+				playsinline
+				preload="none"
+				aria-label="Recorrido en video por las instalaciones del colegio"
+			></video>
+
+			<div
+				class="pointer-events-none absolute inset-0 bg-gradient-to-t from-azul-oscuro/50 via-transparent to-transparent"
+				aria-hidden="true"
+			>
+			</div>
+
+			<button
+				id="recorrido-btn"
+				type="button"
+				aria-pressed="false"
+				aria-label="Reproducir video"
+				class="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-azul shadow-lg backdrop-blur transition-[transform,background-color] duration-200 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dorado active:scale-[0.94]"
+			>
+				<svg id="ico-play" viewBox="0 0 24 24" class="h-5 w-5 translate-x-px" fill="currentColor" aria-hidden="true">
+					<path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"></path>
+				</svg>
+				<svg id="ico-pausa" viewBox="0 0 24 24" class="hidden h-5 w-5" fill="currentColor" aria-hidden="true">
+					<rect x="6" y="5" width="4" height="14" rx="1"></rect>
+					<rect x="14" y="5" width="4" height="14" rx="1"></rect>
+				</svg>
+			</button>
+	</div>
+	</div>
+</section>
+
+<script>
+	import { api } from '@/lib/api';
+	import { variantesVideo } from '@/lib/media';
+
+	const seccion = document.getElementById('recorrido');
+	const titulo = document.getElementById('recorrido-titulo');
+	const desc = document.getElementById('recorrido-desc');
+	const marco = document.getElementById('recorrido-marco');
+	const video = document.getElementById('recorrido-video') as HTMLVideoElement | null;
+	const btn = document.getElementById('recorrido-btn');
+	const icoPlay = document.getElementById('ico-play');
+	const icoPausa = document.getElementById('ico-pausa');
+
+	const TITULO_RESPALDO = 'Conoce nuestras instalaciones';
+	const limpio = (t: string) => t.replace(/\s*\n\s*/g, ' ').trim();
+
+	function estado(reproduciendo: boolean) {
+		btn?.setAttribute('aria-pressed', String(reproduciendo));
+		btn?.setAttribute('aria-label', reproduciendo ? 'Pausar video' : 'Reproducir video');
+		icoPlay?.classList.toggle('hidden', reproduciendo);
+		icoPausa?.classList.toggle('hidden', !reproduciendo);
+	}
+
+	function ocultar() {
+		seccion?.setAttribute('hidden', '');
+	}
+
+	function montar(url: string, textoTitulo: string, textoDesc: string) {
+		const v = variantesVideo(url);
+		if (!seccion || !video || !marco || !v) return ocultar();
+
+		if (titulo) titulo.textContent = textoTitulo || TITULO_RESPALDO;
+		if (textoDesc && desc) {
+			desc.textContent = textoDesc;
+			desc.removeAttribute('hidden');
+		}
+
+		const ancho = window.matchMedia('(min-width: 768px)');
+		const fuente = () => (ancho.matches ? v.escritorio : v.movil);
+		if (v.poster) video.poster = v.poster;
+
+		let cargado = false;
+		let manual = false;
+		const cargar = () => {
+			if (cargado) return;
+			cargado = true;
+			video.preload = 'auto';
+			video.src = fuente();
+		};
+		const reproducir = () => {
+			cargar();
+			return video.play().then(() => estado(true), () => estado(false));
+		};
+
+		video.addEventListener('error', () => {
+			if (!video.getAttribute('src')) return;
+			if (v.poster) {
+				video.removeAttribute('src');
+				estado(false);
+				btn?.setAttribute('hidden', '');
+			} else ocultar();
+		});
+
+		btn?.addEventListener('click', () => {
+			if (video.paused) {
+				manual = false;
+				reproducir();
+			} else {
+				manual = true;
+				video.pause();
+				estado(false);
+			}
+		});
+
+		const ahorra = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+		const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!ahorra;
+
+		// Solo se descarga/reproduce al acercarse; se pausa al salir de pantalla.
+		new IntersectionObserver(
+			(entradas) => {
+				for (const e of entradas) {
+					if (quieto || manual) continue;
+					if (e.isIntersecting) reproducir();
+					else if (!video.paused) {
+						video.pause();
+						estado(false);
+					}
+				}
+			},
+			{ rootMargin: '200px 0px', threshold: 0.15 },
+		).observe(marco);
+
+		seccion.removeAttribute('hidden');
+	}
+
+
+	api
+		.getInicio()
+		.then((d) => {
+			const item = d.video?.find((x) => x.url);
+			if (!item) return;
+			montar(item.url, limpio(item.titulo), limpio(item.descripcion));
+		})
+		.catch(ocultar);
+</script>

@@ -71,3 +71,14 @@
 		box-shadow: 0 12px 32px rgba(27, 69, 140, 0.12);
 	}
 }
+
+/* Anillo de foco visible (≥ 3:1) sobre fondo claro; dorado sobre las zonas oscuras. */
+@layer base {
+	:focus-visible {
+		outline: 3px solid var(--color-azul-claro);
+		outline-offset: 3px;
+	}
+	:is(header, footer, #inicio, #testimonios) :focus-visible {
+		outline-color: var(--color-dorado);
+	}
+}

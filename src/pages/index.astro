@@ -1,17 +1,24 @@
 ---
-import Navbar from '@/components/Navbar.astro';
-import Layout from '@/layouts/Layout.astro';
-import { api } from '@/config/api';
-import { HomePageSchema } from '@/types';
-import InstalacionesGallery from '@/components/InstalacionesGallery.astro';
-import PromoModal from '@/components/PromoModal.astro';
-
-const res = await api.get('/pages?slug=inicio');
-const data = HomePageSchema.parse(res.data[0]);
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import HeroGaleria from '@/components/home/HeroGaleria.astro';
+import PorQueElegir from '@/components/home/PorQueElegir.astro';
+import VideoRecorrido from '@/components/home/VideoRecorrido.astro';
+import Valores from '@/components/home/Valores.astro';
+import Historia from '@/components/home/Historia.astro';
+import GaleriaColegio from '@/components/home/GaleriaColegio.astro';
+import Testimonios from '@/components/home/Testimonios.astro';
+import BannerModal from '@/components/home/BannerModal.astro';
 ---
 
-<Layout>
-	<Navbar />
-	<InstalacionesGallery gallery={data.gallery} />
-	<PromoModal />
-</Layout>
+<BaseLayout>
+	<Hero />
+	<HeroGaleria />
+	<PorQueElegir />
+	<VideoRecorrido />
+	<Valores />
+	<Historia />
+	<!-- <Testimonios /> -->
+	<GaleriaColegio />
+	<BannerModal />
+</BaseLayout>

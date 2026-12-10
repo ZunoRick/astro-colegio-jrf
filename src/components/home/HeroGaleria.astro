@@ -1,0 +1,170 @@
+---
+---
+
+<section
+	id="galeria"
+	class="bg-white py-20 lg:py-24"
+	aria-labelledby="galeria-titulo"
+>
+	<div class="mx-auto max-w-7xl px-6">
+		<!-- Cabecera partida: título a la izquierda, enlace a la derecha -->
+		<div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between lg:mb-12">
+			<div>
+				<span
+					class="mb-5 block h-2 w-24 rounded-full bg-[repeating-linear-gradient(135deg,var(--color-dorado)_0_10px,var(--color-azul-oscuro)_10px_20px)]"
+					aria-hidden="true"
+				>
+				</span>
+				<p
+					class="mb-2 font-display text-sm font-semibold uppercase tracking-[0.2em] text-azul-claro"
+				>
+					Así se vive en JRF
+				</p>
+				<h2
+					id="galeria-titulo"
+					class="font-display text-3xl font-extrabold leading-tight text-azul [text-wrap:balance] sm:text-4xl lg:text-4xl"
+				>
+					Un colegio para crecer con orgullo
+				</h2>
+			</div>
+			<a
+				href="/instalaciones"
+				class="group inline-flex items-center gap-2 self-start py-2 font-display text-sm font-bold text-azul transition-colors hover:text-azul-claro md:self-auto"
+			>
+				<span
+					class="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_2px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]"
+					>Conoce las instalaciones</span
+				>
+				<span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-[3px]">→</span>
+			</a>
+		</div>
+
+		<div
+			id="galeria-grid"
+			class="grid gap-4 lg:h-[34rem] lg:grid-cols-12 lg:grid-rows-2 lg:gap-6"
+			aria-busy="true"
+		>
+			<!-- Skeleton con la forma del mosaico -->
+			<div class="aspect-[4/3] animate-pulse rounded-3xl bg-azul-suave lg:col-span-7 lg:row-span-2 lg:aspect-auto"></div>
+			<div class="hidden animate-pulse rounded-3xl bg-azul-suave lg:col-span-5 lg:block"></div>
+			<div class="hidden animate-pulse rounded-3xl bg-azul-suave lg:col-span-5 lg:block"></div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import gsap from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { api } from '@/lib/api';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	const seccion = document.getElementById('galeria');
+	const grid = document.getElementById('galeria-grid');
+
+	const MARCO =
+		'group relative overflow-hidden rounded-3xl bg-azul-suave ring-1 ring-azul-oscuro/10 aspect-[4/3] lg:aspect-auto';
+
+	// Posición de cada foto en el mosaico según cuántas haya (primera pantalla: máx. 3).
+	function celdas(n: number): string[] {
+		if (n === 1) return ['lg:col-span-12 lg:row-span-2'];
+		if (n === 2) return ['lg:col-span-6 lg:row-span-2', 'lg:col-span-6 lg:row-span-2'];
+		return ['lg:col-span-7 lg:row-span-2', 'lg:col-span-5', 'lg:col-span-5'];
+	}
+
+	function foto(url: string, alt: string, extra: string) {
+		const f = document.createElement('div');
+		f.className = `${MARCO} ${extra}`;
+		f.dataset.foto = '';
+		// Capa de parallax (más alta que el marco) → la imagen conserva su hover CSS.
+		const capa = document.createElement('div');
+		capa.dataset.capa = '';
+		capa.className = 'absolute inset-x-0 -top-[7%] h-[114%]';
+		const img = document.createElement('img');
+		img.src = url;
+		img.alt = alt || 'Fotografía del Colegio Jesús Romero Flores';
+		img.decoding = 'async';
+		img.loading = 'lazy';
+		img.className =
+			'h-full w-full object-cover opacity-0 transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.03]';
+		img.onload = () => img.classList.replace('opacity-0', 'opacity-100');
+		capa.append(img);
+		f.append(capa);
+		return f;
+	}
+
+	// Transición hero → fotos, ligada al scroll y solo dentro de esta sección:
+	// cada foto se abre desde una ventana pequeña mientras su imagen se desliza.
+	function animar() {
+		const mm = gsap.matchMedia();
+		mm.add('(prefers-reduced-motion: no-preference)', () => {
+			gsap.utils.toArray<HTMLElement>('[data-foto]').forEach((marco, i) => {
+				gsap.fromTo(
+					marco,
+					{ clipPath: 'inset(14% 9% 14% 9% round 28px)', y: 40 },
+					{
+						clipPath: 'inset(0% 0% 0% 0% round 24px)',
+						y: 0,
+						ease: 'none',
+						scrollTrigger: {
+							trigger: marco,
+							start: `top ${96 - i * 4}%`,
+							end: `top ${64 - i * 4}%`,
+							scrub: 0.6,
+						},
+					},
+				);
+				const capa = marco.querySelector('[data-capa]');
+				if (capa) {
+					gsap.fromTo(
+						capa,
+						{ yPercent: -5 },
+						{
+							yPercent: 5,
+							ease: 'none',
+							scrollTrigger: {
+								trigger: marco,
+								start: 'top bottom',
+								end: 'bottom top',
+								scrub: true,
+							},
+						},
+					);
+				}
+			});
+			ScrollTrigger.refresh();
+		});
+	}
+
+	api
+		.getInicio()
+		.then((d) => {
+			const fotos = (d.hero ?? []).filter((h) => h.url);
+			if (!grid || fotos.length === 0) {
+				seccion?.setAttribute('hidden', ''); // sin fotos no hay sección
+				return;
+			}
+			const principales = fotos.slice(0, 3);
+			const pos = celdas(principales.length);
+			const nodos = principales.map((f, i) => foto(f.url, f.alt, pos[i]));
+
+			// Fotos adicionales: fila propia debajo del mosaico.
+			const resto = fotos.slice(3);
+			if (resto.length) {
+				const fila = document.createElement('div');
+				fila.className = 'grid gap-4 sm:grid-cols-2 lg:col-span-12 lg:grid-cols-3 lg:gap-6';
+				fila.append(...resto.map((f) => foto(f.url, f.alt, '')));
+				grid.classList.remove('lg:h-[34rem]', 'lg:grid-rows-2');
+				const mosaico = document.createElement('div');
+				mosaico.className = 'grid gap-4 lg:col-span-12 lg:h-[34rem] lg:grid-cols-12 lg:grid-rows-2 lg:gap-6';
+				mosaico.append(...nodos);
+				grid.replaceChildren(mosaico, fila);
+				animar();
+				return;
+			}
+			grid.replaceChildren(...nodos);
+			animar();
+		})
+		.catch(() => seccion?.setAttribute('hidden', '')) // error: se oculta sin ruido
+		.finally(() => grid?.setAttribute('aria-busy', 'false'));
+</script>

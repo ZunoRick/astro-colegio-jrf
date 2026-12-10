@@ -1,0 +1,141 @@
+---
+---
+
+<section id="galeria-colegio" class="bg-azul-suave" aria-labelledby="gc-titulo">
+	<div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col justify-center px-6 py-20">
+		<div id="gc-cabecera" class="mb-10 max-w-2xl">
+			<span class="mb-3 inline-block font-display text-sm font-semibold uppercase tracking-[0.2em] text-azul">
+				Galería escolar
+			</span>
+			<h2 id="gc-titulo" class="mb-4 font-display text-3xl font-extrabold leading-tight text-azul [text-wrap:balance] lg:text-4xl">
+				Momentos que nos inspiran
+			</h2>
+			<p class="text-texto/80">Toca una fotografía para verla en grande.</p>
+		</div>
+
+		<div
+			id="gc-grid"
+			class="grid auto-rows-[10rem] grid-cols-2 gap-3 sm:auto-rows-[12rem] lg:auto-rows-[13rem] lg:grid-cols-4 lg:gap-4"
+			aria-busy="true"
+		>
+			<div class="col-span-2 row-span-2 animate-pulse rounded-2xl bg-azul/10" aria-hidden="true"></div>
+			<div class="animate-pulse rounded-2xl bg-azul/10" aria-hidden="true"></div>
+			<div class="animate-pulse rounded-2xl bg-azul/10" aria-hidden="true"></div>
+			<div class="animate-pulse rounded-2xl bg-azul/10" aria-hidden="true"></div>
+			<div class="animate-pulse rounded-2xl bg-azul/10" aria-hidden="true"></div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import PhotoSwipeLightbox from 'photoswipe/lightbox';
+	import 'photoswipe/style.css';
+	import { api } from '@/lib/api';
+	import { el } from '@/lib/dom';
+	import { imagenAncho } from '@/lib/media';
+
+	const ALT = 'Fotografía del Colegio Jesús Romero Flores';
+	const ANCHO_VISOR = 1600;
+
+	const seccion = document.getElementById('galeria-colegio');
+	const grid = document.getElementById('gc-grid');
+
+	interface Foto {
+		url: string;
+		alt: string;
+		/** alto / ancho; 0.75 si no se pudo medir. */
+		razon: number;
+	}
+
+	// PhotoSwipe: gestos táctiles, pellizco, zoom, transición desde la miniatura, teclado y foco.
+	const lightbox = new PhotoSwipeLightbox({
+		gallery: '#gc-grid',
+		children: 'a.gc-item',
+		pswpModule: () => import('photoswipe'),
+		bgOpacity: 0.95,
+		showHideAnimationType: 'zoom',
+		wheelToZoom: true,
+		closeTitle: 'Cerrar (Esc)',
+		zoomTitle: 'Acercar',
+		arrowPrevTitle: 'Fotografía anterior',
+		arrowNextTitle: 'Fotografía siguiente',
+		errorMsg: 'No se pudo cargar la fotografía',
+	});
+	lightbox.init();
+
+	/** PhotoSwipe necesita las proporciones: se miden con una versión diminuta (pocos KB). */
+	function medir(url: string): Promise<number> {
+		return new Promise((ok) => {
+			const i = new Image();
+			i.onload = () => ok(i.naturalWidth ? i.naturalHeight / i.naturalWidth : 0.75);
+			i.onerror = () => ok(0.75);
+			i.src = imagenAncho(url, 120);
+		});
+	}
+
+	// La primera foto, grande; las demás, uniformes. Se recorta a 1, 5 o 9 fotos para que el mosaico cierre sin huecos.
+	const ESPACIO = 'col-span-2 lg:row-span-2';
+	const cabida = (n: number) => (n >= 9 ? 9 : n >= 5 ? 5 : n);
+
+	function pintar(lista: Foto[]) {
+		if (!grid) return;
+		const fotos = lista.slice(0, cabida(lista.length));
+		grid.replaceChildren(
+			...fotos.map((f, i) => {
+				const a = el(
+					'a',
+					`gc-item group relative block cursor-zoom-in overflow-hidden rounded-2xl bg-azul/10 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azul-claro ${i === 0 ? ESPACIO : ''}`,
+				) as HTMLAnchorElement;
+				a.href = imagenAncho(f.url, ANCHO_VISOR);
+				a.dataset.pswpWidth = String(ANCHO_VISOR);
+				a.dataset.pswpHeight = String(Math.round(ANCHO_VISOR * f.razon));
+				a.target = '_blank';
+				a.rel = 'noopener';
+				a.setAttribute('aria-label', `Ver en grande la fotografía ${i + 1} de ${fotos.length}`);
+
+				const img = document.createElement('img');
+				img.src = imagenAncho(f.url, i === 0 ? 1000 : 600);
+				img.alt = f.alt;
+				img.loading = 'lazy';
+				img.decoding = 'async';
+				img.className = 'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]';
+				a.append(img, el('span', 'pointer-events-none absolute inset-0 bg-gradient-to-t from-azul-oscuro/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100'));
+				return a;
+			}),
+		);
+	}
+
+	api
+		.getInicio()
+		.then(async (d) => {
+			// alt/titulo pueden venir "": se usa un texto genérico, nunca vacío.
+			const base = (d.galeria_colegio ?? []).filter((m) => m.url);
+			if (base.length === 0) return seccion?.setAttribute('hidden', '');
+			const lista = cabida(base.length);
+			const fotos: Foto[] = await Promise.all(
+				base.slice(0, lista).map(async (m) => ({ url: m.url, alt: m.alt || m.titulo || ALT, razon: await medir(m.url) })),
+			);
+			pintar(fotos);
+		})
+		.catch(() => seccion?.setAttribute('hidden', ''))
+		.finally(() => grid?.setAttribute('aria-busy', 'false'));
+</script>
+
+<style is:global>
+	/* PhotoSwipe con la paleta del sitio */
+	.pswp {
+		--pswp-bg: var(--color-azul-oscuro);
+		--pswp-icon-color: #fff;
+		--pswp-icon-color-secondary: var(--color-azul-oscuro);
+	}
+	.pswp:focus,
+	.pswp__icn:focus,
+	.pswp__button:focus-visible {
+		outline: 3px solid var(--color-dorado);
+		outline-offset: -3px;
+	}
+	.pswp__counter {
+		font-family: var(--font-display);
+		font-size: 0.875rem;
+	}
+</style>
