@@ -11,6 +11,12 @@
 | **Iconify** | Iconos (`iconify-icon` / `@iconify/react`) | **Aún no instalado.** Ver §Iconos |
 | **TypeScript** | Tipado de toda la lógica y respuestas de API | `strict` (ya en `tsconfig.json`, alias `@/*` → `src/*`) |
 
+> **Estado en `feat/layout-base` (2026-11-14):** todavía **no** se instaló React ni Iconify. Las
+> secciones dinámicas son componentes `.astro` con un `<script>` TypeScript que consume `lib/api.ts`
+> y pinta el DOM (esqueleto → datos / oculta la sección si viene vacío o falla). Mismo patrón de tres
+> estados y misma regla de "fetch en cliente"; si más adelante se necesitan islas React (formulario de
+> Inscripciones), se instalan entonces y las secciones se migran sin cambiar `lib/api.ts`.
+
 > **Dependencias de legado:** `axios` y `photoswipe` siguen en `package.json` por la versión
 > anterior. `axios` se retira junto con `src/lib/wordpress.js` (el cliente nuevo usa `fetch` nativo).
 > `photoswipe` solo se conserva si la galería de Instalaciones lo necesita; decídelo en la Fase 2.
@@ -139,6 +145,7 @@ interface ApiResponse<T> {
 **Cliente único** (`lib/api.ts`) — un método tipado por endpoint:
 
 ```ts
+// PUBLIC_API_URL = origen del backend SIN "/api" (ej. https://dominio.com). Las rutas llevan el prefijo.
 const BASE = import.meta.env.PUBLIC_API_URL;
 
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
@@ -168,14 +175,29 @@ export const api = {
 
 | Endpoint | Método | Estado | Devuelve |
 | --- | --- | --- | --- |
-| `/home` | GET | **Confirmado** | `hero[]`, `video[]`, `banners[]`, `por_que_elegir`, `valores` |
+| `/api/contenido/inicio` | GET | **Confirmado** | `hero[]`, `video[]`, `banners[]`, `por_que_elegir`, `valores`, `historia`, `galeria_colegio[]` |
+| `/api/contenido/contacto` | GET | **Confirmado** | `institucional`, `correo_principal`, `telefono_principal`, `whatsapp`, `correos_extra[]`, `telefonos_extra[]`, `direccion`, `direccion_completa`, `coordenadas`, `horarios[]`, `redes` |
+| `/home` | GET | _Ruta antigua del contexto_ | Sustituida por `/api/contenido/inicio` |
 | `/nosotros` | GET | `TODO(backend)` | directivos, profesores |
 | `/servicios` | GET | `TODO(backend)` | clases, talleres, after class |
 | `/instalaciones` | GET | `TODO(backend)` | galerías (imagen/video) |
-| `/contacto` | GET | `TODO(backend)` | correo, teléfono, dirección, mapa |
 | preinscripción | POST | `TODO(backend)` | resultado + PDF descargable |
+| testimonios | GET | `TODO(backend)` | `Testimonio[]` (`nombre`, `calificacion` 1–5, `opinion`). Hoy: ejemplos solo en dev; en producción `[]` y la sección se oculta |
+| testimonios | POST | `TODO(backend)` | recibe `NuevoTestimonio` (`nombre`, `correo`, `calificacion`, `opinion`). Hoy: éxito simulado en `api.enviarTestimonio` |
 
-### Forma confirmada de `/home` (referencia de tipado)
+> **Utilidades de cliente** (sin red): `lib/media.ts` deriva variantes de entrega de Cloudinary a partir de
+> la URL de la API (`variantesVideo` → móvil 720 px ≈ 7.5 MB, escritorio 1280 px ≈ 13.8 MB, póster `so_0`;
+> `imagenAncho` → miniatura/visor). El backend **no** necesita servir una versión móvil. `lib/toast.ts`
+> (`mostrarToast`) es el aviso global reutilizable por Testimonios, Contacto y Preinscripción;
+> `lib/dom.ts` agrupa helpers de DOM (`el`, `limpio`, `estrellas`). Íconos Iconify con `iconify-icon`.
+>
+> Los endpoints de contenido cuelgan de `/api/contenido/<pagina>`. `lib/api.ts` deduplica por ruta
+> (`api.getInicio()` hace una sola petición aunque la usen Hero, galería, banners y mascota).
+> Datos reales observados: `alt` y `titulo` de las fotos del hero vienen `""`; `redes` viene con las
+> cuatro llaves vacías (el pie solo muestra las que traen URL); el texto del admin puede traer
+> palabras pegadas y saltos de línea sueltos (se corrige en el panel, no en el sitio).
+
+### Forma confirmada de `/api/contenido/inicio` (referencia de tipado)
 
 ```ts
 export interface MediaItem {
@@ -218,8 +240,13 @@ export interface Valores {
 }
 
 export interface VideoItem {
-  // TODO(backend): forma real cuando se pueble (Cloudinary vs embed YouTube/Vimeo)
+  id: number;
+  url: string;          // MP4 de Cloudinary (confirmado 2026-11-14). Embed YouTube/Vimeo: fuera de alcance
+  titulo: string;       // puede venir "" → la sección usa un texto fijo de respaldo
+  descripcion: string;  // puede venir "" → se oculta
 }
+
+// Testimonio / NuevoTestimonio: TODO(backend) — hoy solo existen en lib/types.ts como propuesta de UI.
 
 export interface HomeData {
   hero: MediaItem[];

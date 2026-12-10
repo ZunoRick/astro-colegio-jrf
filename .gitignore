@@ -31,5 +31,5 @@ pnpm-debug.log*
 credentials.md
 
 # design-taste-frontend: perfiles de Chrome y capturas de verificación
-.taste-skill/chrome-*
+.taste-skill/
 shots/

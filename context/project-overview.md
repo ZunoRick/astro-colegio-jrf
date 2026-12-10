@@ -58,7 +58,7 @@ Fuera de alcance en este proyecto: el panel administrativo, la generación del P
 - **Contenido en cliente, no en build.** Preserva la autonomía del admin no técnico: publica desde el panel y el cambio se ve al instante, sin rebuild ni redeploy.
 - **Astro estático + islas.** La cáscara (layout, SEO, textos fijos) se prerenderiza; las secciones gestionadas se hidratan en cliente. Buen SEO + contenido siempre en vivo.
 - **Islas de React.** El equipo domina React; las secciones dinámicas son islas React dentro de páginas Astro.
-- **Media por Cloudinary.** Las imágenes/videos llegan como URLs de Cloudinary listas para usar (transformaciones `q_auto,f_auto` ya aplicadas del lado del backend). El sitio no sube ni transforma media.
+- **Media por Cloudinary.** Las imágenes/videos llegan como URLs de Cloudinary listas para usar (transformaciones `q_auto,f_auto` ya aplicadas del lado del backend). El sitio no sube media. Solo **elige variantes de entrega** cambiando la URL de Cloudinary en `lib/media.ts` (ancho, póster); no procesa archivos.
 - **Nombres de dominio en español.** Los campos de la API van en español y así se tipan y consumen (`titulo`, `descripcion`, `beneficios`, `por_que_elegir`, `valores`…).
 - **Salida estática sobre hosting compartido.** Sin Node en el servidor: se compila en local y se publica `dist/`.
 - **Tailwind, no MUI/Minimal.** El panel admin usa Laravel + Inertia + MUI (kit Minimal, minimals.cc). En el sitio público **no** se adopta esa librería: MUI/Emotion es runtime pesado y de estética Material, que choca con Astro (JS mínimo) y con la marca JRF. La cohesión entre panel y sitio se logra **compartiendo tokens de diseño** (paleta, radios, tipografía), no componentes.
@@ -67,7 +67,7 @@ Fuera de alcance en este proyecto: el panel administrativo, la generación del P
 
 ## Relación con el backend
 
-- **Base URL** de la API en `PUBLIC_API_URL` (variable de entorno de Astro).
+- **Base URL** de la API en `PUBLIC_API_URL` (variable de entorno de Astro): origen del backend **sin** `/api` ni `/` final; las rutas llevan el prefijo `/api/contenido/...`. Valor provisional: `https://deeppink-seal-392113.hostingersite.com` (cambiar por el dominio definitivo y reconstruir).
 - **Envoltura de respuesta** uniforme: `{ success: boolean, data: T }`.
 - **Endpoints por página.** `/home` está confirmado; el resto sigue el mismo patrón pero su ruta exacta se confirma con backend (`TODO(backend)`).
 - **CORS**: el origen del sitio debe estar permitido por el backend en cada entorno.

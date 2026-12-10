@@ -102,4 +102,28 @@ Momentos de `design-taste-frontend` en Inicio (marcado estático, no islas): `pi
 
 ---
 
-> Estado: maqueta v2 (rama `test/Ai-solution-v2`). Las formas de datos distintas de `/home` son provisionales.
+---
+
+## Versión efectiva — `feat/layout-base` (diseño de v1, arquitectura de `context/`)
+
+Componentes `.astro` con `<script>` TypeScript (sin React por ahora). Colores solo con tokens del `@theme`; fuentes de v1 (Outfit + PT Sans). Datos vía `lib/api.ts`.
+
+| Componente | Ruta | Patrón |
+| --- | --- | --- |
+| BaseLayout | `layouts/BaseLayout.astro` | `<html lang="es-MX">`, SEO básico, fuentes, enlace "Saltar al contenido", Header + `<main id="contenido">` + Footer |
+| Header | `components/layout/Header.astro` | Barra sticky `bg-azul-oscuro`; escudo + nombre, 5 enlaces con subrayado que se dibuja y `aria-current`, botón dorado "Inscripciones"; menú móvil con `aria-expanded` y `Esc` |
+| Footer | `components/layout/Footer.astro` | Marca + navegación + **contacto desde `/api/contenido/contacto`** (dirección con enlace a mapa, teléfonos, correos con etiqueta, horarios, redes solo si hay URL). Esqueleto → datos; error → enlace a `/contacto`; sin datos → columna oculta |
+| Hero | `components/home/Hero.astro` | Diseño v1: fondo azul, escudo con anillos, h1, CTAs, cifras de `historia.estadisticas` (ocultas si no hay). Entrada GSAP + bucles de ambiente + parallax del mouse; salida ligada al scroll. Todo en `matchMedia` (reduced-motion) |
+| HeroGaleria | `components/home/HeroGaleria.astro` | `#galeria`: mosaico de las fotos de `hero[]` (1 / 2 / 3 / +3 fotos), apertura con `clip-path` y parallax por scroll, zoom 1.03 al hover. Sin fotos o con error → sección oculta |
+| PorQueElegir | `components/home/PorQueElegir.astro` | `#bienvenida`: Leo (flotado, burbuja con vaivén) + `por_que_elegir` (etiqueta, título, subtítulo, 4 tarjetas con emoji, CTA si `cta_texto`). Fondo `azul-suave` |
+| VideoRecorrido | `components/home/VideoRecorrido.astro` + `lib/media.ts` | `#recorrido`: marco 16:9 con video ambiental (muted, loop), póster ligero, botón play/pausa. Oculta si `video[]` vacío. Ancho completo, 16:9 con tope de 78 vh. Título de respaldo si viene "". Variantes Cloudinary 720/1280 por URL |
+| Valores | `components/home/Valores.astro` | `#valores`: `valores` (etiqueta, título, subtítulo, 4 tarjetas con ícono Iconify o emoji). Fondo `gris` |
+| Historia | `components/home/Historia.astro` | `#historia`: `historia` (título + acento, párrafos, checklist, CTA) + escudo y dato destacado |
+| GaleriaColegio | `components/home/GaleriaColegio.astro` | `#galeria-colegio`: mosaico de `galeria_colegio[]` (1/5/9 fotos) + visor PhotoSwipe. Fondo `azul-suave`, título `azul` |
+| Testimonios | `components/home/Testimonios.astro` | `#testimonios`: slides horizontales + `<dialog>` de formulario con estrellas. Fondo `azul-oscuro`, título blanco, etiqueta y botón dorados, tarjetas blancas. Oculta si no hay datos. `TODO(backend)` |
+| Toast | `lib/toast.ts` + `#toaster` (BaseLayout) | `mostrarToast(msg, {tipo: 'exito'\|'error'\|'info'})`; popover (queda sobre `<dialog>`), cierre manual, pausa al hover |
+| BannerModal | `components/home/BannerModal.astro` | `<dialog>` nativo con `banners[]`: imagen + panel (insignia "Aviso importante", título, descripción, botón si hay `enlace`), barra inferior con "Cerrar" y navegación si hay varios. Se abre **en cada carga**; entrada/salida con GSAP |
+
+Librería: `lib/api.ts` (cliente único + `getInicio()` deduplicado), `lib/types.ts`, `lib/colegio.ts` (enlaces de navegación compartidos).
+
+Pendientes de v1 por portar a esta versión: Pilares (`valores`), video (`video[]`), Sobre nosotros (`historia`), galería del colegio (`galeria_colegio[]`), Contacto (formulario/mapa). Ver `progress-tracker.md`.

@@ -20,7 +20,11 @@ Cómo se ve y se siente el sitio. Estas reglas, junto con `ui-tokens.md`, define
 - **Botones con sombra sólida inferior** (`0 5px 0 <tono oscuro>`), que se levantan en hover (`translateY(-2px)`). Ver el patrón en `ui-tokens.md`.
 - **Franja diagonal azul/dorado de "obra"** como acento de marca (ver `ui-tokens.md`).
 - **Mascota Leo** (`src/assets/img/mascota.png`) como recurso de calidez/ilustración; el **escudo** (`src/assets/img/escudo.webp`) en cabecera y pie.
-- **Animaciones suaves**: flotación (mascota), giro lento (engranajes), desplazamiento de la franja. Sutiles, en bucle, y **siempre** con `prefers-reduced-motion`. Orquesta vía `gsap-core`. Todo bucle que dure más de 5 s lleva botón de pausa.
+- **Animaciones suaves**: flotación (mascota), giro lento (engranajes), desplazamiento de la franja. Sutiles, en bucle, y **siempre** con `prefers-reduced-motion`. Orquesta vía `gsap-core`.
+  - _Decisión del cliente (2026-11-14, rama `feat/layout-base`):_ se restauran las animaciones de v1 —
+    resplandores, puntos, arcos y escudo flotando en el hero, flotado de Leo y vaivén de la burbuja—
+    y **no** se pone botón de pausa: son sutiles y no estorban la interfaz. Esto **sustituye** la
+    regla anterior "todo bucle de más de 5 s lleva botón de pausa". Reduced-motion las apaga todas.
 - **Sin gradientes agresivos.** Se permiten fondos muy suaves (ej. `azul-suave → gris`).
 - **Emojis: permitidos.** La API los sirve como ícono en `por_que_elegir.beneficios[]`; el componente `ui/Icon` los renderiza tal cual (emoji vs Iconify según `":"`, ver `architecture.md`).
 - **Español de México** en todo el contenido de interfaz.
@@ -75,6 +79,8 @@ Cómo se ve y se siente el sitio. Estas reglas, junto con `ui-tokens.md`, define
 - **Sutil y rápido.** Duraciones cortas, easing natural. Nada que haga esperar al usuario.
 - **`prefers-reduced-motion` obligatorio:** si está activo, reduce a fundidos mínimos o desactiva. El contenido nunca queda oculto esperando una animación.
 - **Entrada del hero:** cada hero entra **una vez** al cargar.
+- **Entrada de sección (v1):** la sección de la mascota conserva su entrada única al llegar (figura, contenido, tarjetas, burbuja). Es decisión del cliente; no se extiende a las demás secciones sin pedirlo.
+- **Transición hero → fotos (momento ligado al scroll):** el contenido del hero se aleja y atenúa; cada foto de la galería se abre desde una ventana pequeña (`clip-path`) con parallax interno. Vive solo en esas dos secciones.
 - **Uno o dos "momentos" por página** (dos en páginas largas), cada uno dentro de su propia sección. Son lo único que puede moverse por el scroll.
 - **Sin fade-in al hacer scroll** en cada sección ni en cada tarjeta/fila; sin parallax en texto; sin scroll-jacking. _(Cambio del 2026-11-13 al adoptar `design-taste-frontend`: antes se pedían reveals con ScrollTrigger y stagger en grids.)_
 - **Micro-interacciones** (dominio de `emil-design-eng`): tarjeta enlazada sube 2px, foto hace zoom 1.02–1.03 dentro de su marco, botones se levantan en hover y se hunden al presionar, subrayados que se dibujan. Sin tilt, carruseles automáticos ni pestañas con temporizador. Deben sentirse físicas, no bruscas.
@@ -116,7 +122,7 @@ La skill trae reglas pensadas para sitios nuevos sin marca. Aquí la marca, los 
 | Paleta y tipografía | Repartirlas (`start.mjs deal`) | **Contexto.** Paleta de `ui-tokens.md`, Baloo 2 + Nunito. Se pasan con `start.mjs brand` |
 | Radios | Fotos cuadradas en sitios tipo "place" | **Contexto.** Formas muy redondeadas (16–24px) |
 | Botones | Un solo estilo, repartido | **Contexto.** Botón con sombra sólida inferior; par dorado/azul |
-| Bucles de marca | Sin bucles fuera de sitios "tech" | **Contexto.** Flotación de Leo y franja de obra se conservan, con pausa y reduced-motion |
+| Bucles de marca | Sin bucles fuera de sitios "tech" | **Contexto.** Flotación de Leo, escudo y fondo del hero se conservan, sin botón de pausa (decisión del cliente) y con reduced-motion |
 | Dirección, C.P., teléfono | Sin número, C.P. ni teléfono real | **Contexto.** Son datos reales del colegio (`project-overview.md`) y la página de Contacto los necesita |
 | Textos y fotos | Escribir todo el copy antes; nada inventado | **Skill** para la cáscara estática. El contenido dinámico lo escribe el admin y llega por API: no se inventa ni se reescribe |
 | Pies de foto | Ninguno bajo imágenes | **Skill**, salvo `titulo`/`descripcion` que la API sirva para un `MediaItem` (se muestran si no vienen vacíos) |

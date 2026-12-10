@@ -4,6 +4,10 @@ Plan por fases. Principio rector: **construye una sección real de punta a punta
 
 ---
 
+> **Rama `feat/layout-base` (2026-11-14):** la versión efectiva se construye por fases con el **diseño de
+> `test/Ai-solution-v1`**. Fase 1 de esa rama = layout (Header/Footer) → Hero + galería + banners → sección
+> de la mascota. Estado detallado en `progress-tracker.md` §Versión efectiva.
+
 ## Fase 0 — Fundaciones
 
 > El repo ya tiene un scaffold de Astro 6 con Tailwind v4 y GSAP, pero con código de **legado**
@@ -13,12 +17,12 @@ Plan por fases. Principio rector: **construye una sección real de punta a punta
 - [ ] Declarar `output: 'static'` explícito en `astro.config.mjs`.
 - [x] Integrar React (`@astrojs/react`) e Iconify. _(hecho en `test/Ai-solution-v2`; el detalle por tarea está en `progress-tracker.md`)_
 - [ ] `src/styles/global.css`: la paleta ya coincide; **faltan** tipografía (Baloo 2 + Nunito en lugar de Outfit + PT Sans), radios y sombras de `ui-tokens.md`. Quitar hex sueltos y utilidades de legado.
-- [ ] `.env` / `.env.example` con `PUBLIC_API_URL`.
+- [x] `.env` / `.env.example` con `PUBLIC_API_URL` _(en `feat/layout-base`; `.env.example` lleva la URL provisional del backend de pruebas)_.
 - [ ] Retirar `src/lib/wordpress.js` y la dependencia `axios`.
 - [ ] Copiar el kit de `design-taste-frontend` a `public/assets/` y armar el gate.
 - [ ] `lib/types.ts` — interfaces de `/home` (forma confirmada en `architecture.md`).
-- [ ] `lib/api.ts` — cliente único con `getHome()` y envoltura `{success,data}`.
-- [ ] `BaseLayout.astro` — `<html lang="es">`, `<head>` con SEO estático, `Header`, `Footer` (sustituye a `layouts/Layout.astro`).
+- [x] `lib/api.ts` — cliente único con envoltura `{success,data}` _(en `feat/layout-base`: `getInicio()` y `getContacto()`)_.
+- [x] `BaseLayout.astro` — `<html lang="es-MX">`, `<head>` con SEO estático, `Header`, `Footer` _(en `feat/layout-base`)_.
 - [ ] Primitivos base: `ui/Icon`, `ui/Skeleton`, `ui/SectionError`, `ui/Button`.
 
 ## Fase 0.5 — Página "en construcción" (index temporal)
@@ -37,7 +41,7 @@ Plan por fases. Principio rector: **construye una sección real de punta a punta
 
 Objetivo: cerrar el ciclo completo con datos reales antes de escalar.
 
-- [ ] `src/pages/index.astro` — cáscara estática (SEO, `<h1>`, header, footer).
+- [x] `src/pages/index.astro` — cáscara estática (SEO, `<h1>`, header, footer) _(en `feat/layout-base`)_.
 - [ ] `Hero` (`client:load`) con sus **3 estados** y una animación GSAP simple (reduced-motion ok).
 - [ ] Validar contra la API real `/home`: fetch tipado → estados → render → animación → `astro build`.
 - [ ] Si el ciclo completo funciona, replicar el patrón en el resto de Inicio:
@@ -80,8 +84,9 @@ Para cada una: confirmar endpoint y forma con backend → tipos → método de A
 
 ## Pendientes de confirmar con backend (`TODO(backend)`)
 
-1. Rutas exactas de `/nosotros`, `/servicios`, `/instalaciones`, `/contacto`.
-2. Forma de la data de cada una de esas páginas.
-3. Forma del slot `video` de Inicio cuando se pueble (Cloudinary vs embed).
+1. Rutas exactas de `/nosotros`, `/servicios`, `/instalaciones` (las de inicio y contacto ya están confirmadas: `/api/contenido/inicio` y `/api/contenido/contacto`).
+2. Forma de la data de Nosotros, Servicios e Instalaciones.
+3. ~~Forma del slot `video`~~ — **resuelto (2026-11-14):** `{id, url, titulo, descripcion}` con MP4 de Cloudinary. Variantes móvil/escritorio/póster las deriva el sitio (`lib/media.ts`).
+3b. Endpoint de **testimonios** (GET y POST), moderación y tratamiento del correo. Ver `progress-tracker.md` §Decisiones abiertas.
 4. Contrato del POST de preinscripción y forma de la respuesta con el PDF.
 5. Mecanismo de publicación de `dist/` (git + `git pull` o subida directa) y origen(es) a permitir en CORS.

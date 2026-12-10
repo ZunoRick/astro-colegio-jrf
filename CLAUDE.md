@@ -51,11 +51,17 @@ Depende de la rama:
   `.astro` con datos fijos, Outfit + PT Sans, `src/lib/wordpress.js`. **No es referencia de patrones.**
 - **`test/Ai-solution-v2`** — maqueta que **sí** sigue este contexto: 6 páginas, islas React,
   `lib/api.ts` con modo maqueta (datos de `lib/mocks.ts` mientras no haya `PUBLIC_API_URL`).
+- **`feat/layout-base`** — **versión efectiva en desarrollo** (nace de `main`, 2026-11-14). Decisión del
+  cliente: el **diseño visual de referencia es el de `test/Ai-solution-v1`** (Outfit + PT Sans, escudo en
+  el hero, mascota, animaciones suaves de v1); la **arquitectura sigue siendo la de `context/`** (cliente
+  único `lib/api.ts`, `PUBLIC_API_URL`, contenido en cliente, tres estados). Se desarrolla **por fases**;
+  ver `context/progress-tracker.md` §Versión efectiva.
 
 Reglas:
 
 - La arquitectura vigente es la de `context/`. El legado se **reemplaza**, no se extiende.
-- No copies patrones del legado (fetch con Axios, textos fijos, fuentes viejas).
+- No copies patrones **de datos** del legado (fetch con Axios, textos fijos). El **aspecto** de v1 sí se
+  conserva en `feat/layout-base` por decisión del cliente (incluidas sus fuentes y animaciones).
 - En la v2, los datos de `lib/mocks.ts` son de **ejemplo**: no los trates como contenido real.
 - Componentes y clases ya construidos: `context/ui-registry.md`. Estado por tarea: `context/progress-tracker.md`.
 
