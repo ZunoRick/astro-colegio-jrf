@@ -1,0 +1,27 @@
+---
+// Imagen local con AVIF prioritario y WebP de respaldo.
+// Se sirven los archivos tal cual (ya vienen optimizados), sin reprocesar.
+// El <picture> usa `contents`: no genera caja, el layout lo sigue mandando el <img>.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src'> {
+	avif: ImageMetadata;
+	webp: ImageMetadata;
+	alt: string;
+}
+
+const {
+	avif,
+	webp,
+	width = webp.width,
+	height = webp.height,
+	loading = 'lazy',
+	decoding = 'async',
+	...attrs
+} = Astro.props;
+---
+
+<picture class="contents">
+	<source srcset={avif.src} type="image/avif" />
+	<img src={webp.src} width={width} height={height} loading={loading} decoding={decoding} {...attrs} />
+</picture>

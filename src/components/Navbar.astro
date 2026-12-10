@@ -1,6 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import escudo from '@/assets/img/escudo.webp';
+import Foto from '@/components/ui/Foto.astro';
+import escudoAvif from '@/assets/img/escudo.avif';
+import escudoWebp from '@/assets/img/escudo.webp';
 
 const links = [
 	{ label: 'Inicio', href: '#' },
@@ -23,8 +24,9 @@ const links = [
 					class="absolute inset-0 rounded-full bg-dorado/20 scale-0 group-hover:scale-110 transition-transform duration-300"
 				>
 				</div>
-				<Image
-					src={escudo}
+				<Foto
+					avif={escudoAvif}
+					webp={escudoWebp}
 					alt="Escudo Colegio JRF"
 					width={50}
 					height={50}

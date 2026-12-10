@@ -2,9 +2,11 @@
 // src/pages/index.astro  (página temporal "en construcción")
 // Cuando el sitio real esté listo, se sustituye este index por el de Inicio.
 // Los activos van en public/assets/  →  se referencian como /assets/...
-import { Image } from 'astro:assets';
-import escudo from '@/assets/img/escudo.webp';
-import leo from '@/assets/img/mascota-obra.png';
+import Foto from '@/components/ui/Foto.astro';
+import escudoAvif from '@/assets/img/escudo.avif';
+import escudoWebp from '@/assets/img/escudo.webp';
+import leoAvif from '@/assets/img/mascota-obra.avif';
+import leoWebp from '@/assets/img/mascota-obra.webp';
 
 const tel = '5555705939';
 const telFmt = '55 55 70 59 39';
@@ -39,12 +41,13 @@ const asuntoRecorrido = encodeURIComponent(
 		<div class="page">
 			<!-- Cabecera -->
 			<header class="header">
-				<Image
-					src={escudo}
+				<Foto
+					avif={escudoAvif}
+					webp={escudoWebp}
 					class="escudo"
 					alt="Escudo del Colegio Jesús Romero Flores"
 					width={58}
-					height={58}
+					height={61}
 				/>
 				<div class="marca">
 					<span class="marca__nombre">Colegio Jesús Romero Flores</span>
@@ -101,8 +104,9 @@ const asuntoRecorrido = encodeURIComponent(
 
 					<div class="hero__media">
 						<div class="hero__halo"></div>
-						<Image
-							src={leo}
+						<Foto
+							avif={leoAvif}
+							webp={leoWebp}
 							class="mascota"
 							alt="Leo, la mascota del colegio, reparando un engranaje"
 						/>
@@ -115,12 +119,13 @@ const asuntoRecorrido = encodeURIComponent(
 			<footer class="footer">
 				<div class="footer__grid">
 					<div class="footer__col">
-						<Image
-							src={escudo}
+						<Foto
+							avif={escudoAvif}
+							webp={escudoWebp}
 							class="footer__escudo"
 							alt="Escudo del Colegio Jesús Romero Flores"
 							width={62}
-							height={62}
+							height={65}
 						/>
 						<span class="footer__nombre">Colegio Jesús Romero Flores</span>
 						<span class="footer__acuerdo">Acuerdo N.º 881963</span>

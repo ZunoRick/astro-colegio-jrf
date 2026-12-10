@@ -1,6 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import escudo from '@/assets/img/escudoJRF.webp';
+import Foto from '@/components/ui/Foto.astro';
+import escudoAvif from '@/assets/img/escudoJRF.avif';
+import escudoWebp from '@/assets/img/escudoJRF.webp';
 import { enlaces, cta } from '@/lib/colegio';
 
 const year = new Date().getFullYear();
@@ -13,8 +14,9 @@ const year = new Date().getFullYear();
 		>
 			<div class="lg:col-span-2">
 				<div class="mb-5 flex items-center gap-3">
-					<Image
-						src={escudo}
+					<Foto
+						avif={escudoAvif}
+						webp={escudoWebp}
 						alt=""
 						width={56}
 						height={56}

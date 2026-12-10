@@ -1,6 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import escudo from '@/assets/img/escudoJRF.webp';
+import Foto from '@/components/ui/Foto.astro';
+import escudoAvif from '@/assets/img/escudoJRF.avif';
+import escudoWebp from '@/assets/img/escudoJRF.webp';
 ---
 
 <section
@@ -173,8 +174,9 @@ import escudo from '@/assets/img/escudoJRF.webp';
 					aria-hidden="true"
 				>
 				</div>
-				<Image
-					src={escudo}
+				<Foto
+					avif={escudoAvif}
+					webp={escudoWebp}
 					alt="Escudo del Colegio Jesús Romero Flores"
 					width={380}
 					height={380}

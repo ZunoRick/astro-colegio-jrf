@@ -1,6 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import mascota from '@/assets/img/mascota.png';
+import Foto from '@/components/ui/Foto.astro';
+import mascotaAvif from '@/assets/img/mascota.avif';
+import mascotaWebp from '@/assets/img/mascota.webp';
 ---
 
 <section
@@ -34,13 +35,12 @@ import mascota from '@/assets/img/mascota.png';
 					</div>
 
 					<div id="mascota-lion">
-						<Image
-							src={mascota}
+						<Foto
+							avif={mascotaAvif}
+							webp={mascotaWebp}
 							alt="León mascota del Colegio Jesús Romero Flores"
 							width={460}
 							height={690}
-							widths={[320, 460, 640]}
-							sizes="(min-width: 1024px) 416px, (min-width: 640px) 320px, 256px"
 							class="relative z-10 h-auto w-full object-contain drop-shadow-2xl"
 						/>
 					</div>

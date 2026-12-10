@@ -71,6 +71,7 @@ Clases de componente sobre los tokens. Se usan igual en `.astro` y en `.tsx`.
 | SectionError | `ui/SectionError.tsx` | Aviso local + "Intentar de nuevo" (`onRetry`) |
 | Vacio | `ui/Vacio.tsx` | Marcador `[data-vacio]` |
 | Flecha | `ui/Flecha.astro` | SVG de flecha para `.enlace` |
+| Foto | `ui/Foto.astro` | Imagen local: `<picture>` con AVIF prioritario y WebP de respaldo (`avif`, `webp`, `alt` + atributos de `<img>`). Usar para todo activo de `assets/img/` |
 
 ## Layout compartido (`src/components/layout/`)
 

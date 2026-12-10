@@ -1,6 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import escudo from '@/assets/img/escudoJRF.webp';
+import Foto from '@/components/ui/Foto.astro';
+import escudoAvif from '@/assets/img/escudoJRF.avif';
+import escudoWebp from '@/assets/img/escudoJRF.webp';
 ---
 
 <section id="historia" class="relative overflow-x-clip bg-white" aria-labelledby="historia-titulo">
@@ -19,13 +20,12 @@ import escudo from '@/assets/img/escudoJRF.webp';
 			<!-- Escudo + dato destacado -->
 			<div id="historia-visual" class="relative mx-auto w-full max-w-sm lg:max-w-md">
 				<div class="absolute inset-0 scale-110 rounded-full bg-azul-suave" aria-hidden="true"></div>
-				<Image
-					src={escudo}
+				<Foto
+					avif={escudoAvif}
+					webp={escudoWebp}
 					alt="Escudo del Colegio Jesús Romero Flores"
 					width={420}
 					height={420}
-					widths={[280, 420, 560]}
-					sizes="(min-width: 1024px) 448px, 384px"
 					class="relative z-10 mx-auto h-auto w-full object-contain drop-shadow-xl"
 				/>
 				<div

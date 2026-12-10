@@ -1,6 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import escudo from '@/assets/img/escudo.webp';
+import Foto from '@/components/ui/Foto.astro';
+import escudoAvif from '@/assets/img/escudo.avif';
+import escudoWebp from '@/assets/img/escudo.webp';
 import { enlaces, cta } from '@/lib/colegio';
 
 const actual = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -21,8 +22,9 @@ const activo = (href: string) => href === actual;
 					class="absolute inset-0 scale-0 rounded-full bg-dorado/20 transition-transform duration-300 group-hover:scale-110"
 				>
 				</div>
-				<Image
-					src={escudo}
+				<Foto
+					avif={escudoAvif}
+					webp={escudoWebp}
 					alt="Escudo Colegio JRF"
 					width={48}
 					height={48}
