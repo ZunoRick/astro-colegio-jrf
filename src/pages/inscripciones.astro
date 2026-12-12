@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AvisoModal from '@/components/legal/AvisoModal.astro';
+import FormPreinscripcion from '@/components/inscripciones/FormPreinscripcion.astro';
+---
+
+<BaseLayout
+	title="Preinscripción a primaria | Colegio Jesús Romero Flores"
+	description="Preinscribe en línea a tu hija o hijo en el Colegio Jesús Romero Flores, primaria en CDMX, y descarga tu comprobante en PDF."
+>
+	<section class="bg-azul-suave" aria-labelledby="inscripciones-titulo">
+		<div class="mx-auto grid min-h-[calc(100svh-4.5rem)] w-full max-w-6xl content-center items-start gap-8 px-4 py-10 md:px-8 lg:grid-cols-[1fr_1.45fr] lg:gap-14 lg:py-16">
+			<div class="lg:sticky lg:top-28">
+				<h1
+					id="inscripciones-titulo"
+					class="font-display text-3xl font-extrabold leading-tight text-azul [text-wrap:balance] sm:text-4xl"
+				>
+					Preinscripción a primaria
+				</h1>
+				<p class="mt-3 max-w-md text-lg leading-relaxed text-texto/80">
+					Son tres pasos. Al terminar recibes un folio y tu comprobante en PDF.
+				</p>
+				<h2 class="mt-8 hidden font-display text-base font-bold text-azul-oscuro lg:block">
+					Ten a la mano
+				</h2>
+				<ul class="mt-3 hidden space-y-2 text-texto/80 lg:block">
+					<li class="flex gap-3">
+						<span
+							class="mt-2 h-2 w-2 shrink-0 rounded-full bg-dorado"
+							aria-hidden="true"
+						></span>
+						CURP, fecha de nacimiento y tipo de sangre del alumno
+					</li>
+					<li class="flex gap-3">
+						<span
+							class="mt-2 h-2 w-2 shrink-0 rounded-full bg-dorado"
+							aria-hidden="true"
+						></span>
+						Domicilio con código postal
+					</li>
+					<li class="flex gap-3">
+						<span
+							class="mt-2 h-2 w-2 shrink-0 rounded-full bg-dorado"
+							aria-hidden="true"
+						></span>
+						Edad, estudios y ocupación de la madre, padre o tutor
+					</li>
+					<li class="flex gap-3">
+						<span
+							class="mt-2 h-2 w-2 shrink-0 rounded-full bg-dorado"
+							aria-hidden="true"
+						></span>
+						Teléfono celular y correo
+					</li>
+				</ul>
+			</div>
+
+			<FormPreinscripcion />
+		</div>
+	</section>
+	<AvisoModal />
+</BaseLayout>
