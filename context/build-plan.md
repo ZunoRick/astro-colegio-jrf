@@ -61,15 +61,15 @@ Para cada una: confirmar endpoint y forma con backend → tipos → método de A
 - [ ] **Nosotros** (`/nosotros`) — directivos y profesores. `TODO(backend)`: endpoint + forma.
 - [ ] **Nuestros Servicios** (`/servicios`) — clases, talleres, after class. `TODO(backend)`.
 - [ ] **Instalaciones** (`/instalaciones`) — galerías imagen/video. `TODO(backend)`.
-- [ ] **Contacto** (`/contacto`) — correo, teléfono, dirección, mapa. `TODO(backend)`.
+- [x] **Contacto** (`/contacto`) — datos desde `/api/contenido/contacto`, mapa y formulario (POST `/api/contacto`).
 
 ## Fase 3 — Inscripciones (formulario → PDF)
 
-- [ ] **Inscripciones** (`/inscripciones`) — formulario de preinscripción.
-  - [ ] Validación en cliente antes de enviar.
-  - [ ] POST al backend; **el PDF lo genera Laravel** (dompdf). El sitio solo envía y recibe el resultado/enlace de descarga.
-  - [ ] Estados de envío: idle / enviando / éxito (con descarga) / error.
-  - [ ] `TODO(backend)`: contrato exacto del POST y forma de la respuesta (PDF inline, URL, o referencia).
+- [x] **Inscripciones** (`/inscripciones`) — formulario de preinscripción.
+  - [x] Validación en cliente antes de enviar.
+  - [x] POST a `/api/preinscripciones`; **el PDF lo genera Laravel** (dompdf). El sitio descarga el PDF (base64) o lo manda por correo.
+  - [x] Estados de envío: idle / enviando / éxito (con descarga) / error.
+  - [x] Contrato del POST confirmado (ver `architecture.md`).
 
 ## Fase 4 — Pulido global y publicación
 

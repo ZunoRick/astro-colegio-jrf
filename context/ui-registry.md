@@ -97,7 +97,7 @@ Todas: `useApi` → cargando (skeleton) / error (`SectionError`) / vacío (`Vaci
 | Servicios | `servicios/ListaServicios.tsx` | `client:idle` | `/servicios` (props `grupo`, `variante` filas/tarjetas, `foto`) |
 | Instalaciones | `instalaciones/Galerias.tsx` | `client:idle` | `/instalaciones → galerias[]`; mosaico + visor en `<dialog>` nativo |
 | Inscripciones | `inscripciones/FormPreinscripcion.tsx` | `client:idle` | POST de preinscripción; valida al enviar, errores bajo cada campo |
-| Contacto | `contacto/DatosContacto.tsx` | `client:idle` | `/contacto`; enlace al mapa, sin mapa incrustado |
+| Contacto | `contacto/DatosContacto.tsx` | `client:idle` | `/contacto`; enlace al mapa, sin mapa incrustado _(v2, legado)_ |
 
 Momentos de `design-taste-frontend` en Inicio (marcado estático, no islas): `picture-develops` en `#instalaciones` y `word-highlight` en `#colegio`.
 
@@ -114,7 +114,7 @@ Componentes `.astro` con `<script>` TypeScript (sin React por ahora). Colores so
 | BaseLayout | `layouts/BaseLayout.astro` | `<html lang="es-MX">`, SEO básico, fuentes, enlace "Saltar al contenido", Header + `<main id="contenido">` + Footer |
 | Página 404 | `pages/404.astro` + `public/.htaccess` | Centrada sobre blanco: `<picture>` (avif + webp de `assets/img/404.*`), h1 azul, texto, botón dorado "Ir al inicio". Entrada GSAP con `matchMedia` |
 | Header | `components/layout/Header.astro` | Barra sticky `bg-azul-oscuro`; escudo + nombre, 5 enlaces con subrayado que se dibuja y `aria-current`, botón dorado "Inscripciones"; menú móvil con `aria-expanded` y `Esc` |
-| Footer | `components/layout/Footer.astro` | Marca + navegación + **contacto desde `/api/contenido/contacto`** (dirección con enlace a mapa, teléfonos, correos con etiqueta, horarios, redes solo si hay URL). Esqueleto → datos; error → enlace a `/contacto`; sin datos → columna oculta |
+| Footer | `components/layout/Footer.astro` | Marca + navegación + **contacto desde `/api/contenido/contacto`** (dirección con enlace a mapa, teléfono, WhatsApp, correo, horarios, redes solo si hay URL). Esqueleto → datos; error → enlace a `/contacto`; sin datos → columna oculta |
 | Hero | `components/home/Hero.astro` | Diseño v1: fondo azul, escudo con anillos, h1, CTAs, cifras de `historia.estadisticas` (ocultas si no hay). Entrada GSAP + bucles de ambiente + parallax del mouse; salida ligada al scroll. Todo en `matchMedia` (reduced-motion) |
 | HeroGaleria | `components/home/HeroGaleria.astro` | `#galeria`: mosaico de las fotos de `hero[]` (1 / 2 / 3 / +3 fotos), apertura con `clip-path` y parallax por scroll, zoom 1.03 al hover. Sin fotos o con error → sección oculta |
 | PorQueElegir | `components/home/PorQueElegir.astro` | `#bienvenida`: Leo (flotado, burbuja con vaivén) + `por_que_elegir` (etiqueta, título, subtítulo, 4 tarjetas con emoji, CTA si `cta_texto`). Fondo `azul-suave` |
@@ -126,6 +126,11 @@ Componentes `.astro` con `<script>` TypeScript (sin React por ahora). Colores so
 | Toast | `lib/toast.ts` + `#toaster` (BaseLayout) | `mostrarToast(msg, {tipo: 'exito'\|'error'\|'info'})`; popover (queda sobre `<dialog>`), cierre manual, pausa al hover |
 | BannerModal | `components/home/BannerModal.astro` | `<dialog>` nativo con `banners[]`: imagen + panel (insignia "Aviso importante", título, descripción, botón si hay `enlace`), barra inferior con "Cerrar" y navegación si hay varios. Se abre **en cada carga**; entrada/salida con GSAP |
 
+| FormPreinscripcion | `components/inscripciones/` (`FormPreinscripcion`, `Selector`, `Opciones`, `Domicilio`; `Campo` vive en `components/ui/`, compartido con Contacto) + `pages/inscripciones.astro` + `lib/preinscripcion.ts` | 3 pasos (alumno, tutor, contacto), un solo POST. Estilos globales bajo `#preinscripcion` (`.control`, `.rotulo-campo`, `.opcion`/`.salon`, `.subtitulo`, `.boton`). Error bajo cada campo, aviso `role="alert"`, éxito con folio, descarga del PDF (Blob en memoria, nunca en storage) y envío por correo |
+| Aviso de privacidad | `components/legal/AvisoTexto.astro` (texto único) + `components/legal/AvisoModal.astro` (`<dialog>` en `/inscripciones`) + `pages/aviso-de-privacidad.astro` | En el formulario se abre en modal (pedido del usuario: no perder la atención); la página queda para el resto del sitio y sin JS. Datos desde `/api/contenido/contacto` con respaldo de `lib/colegio.ts`. Fuente: jrf-site `context/aviso-privacidad.md` |
+| Contacto | `pages/contacto.astro` + `components/contacto/FormContacto.astro` | Tarjetas de dato (ícono + rótulo) desde `getContacto()`, redes solo con URL, iframe de Google Maps con `coordenadas` + enlace «Cómo llegar». Error → datos de respaldo + aviso. Formulario (nombre, email, teléfono y asunto opcionales, mensaje) → `api.enviarContacto` (POST `/api/contacto`, solo manda correo, no se guarda); honeypot `sitio_web`; errores 422 bajo cada campo; éxito con toast |
+| Íconos | `components/ui/icons/iconos.ts` (catálogo `ICONOS`, `crearIcono`, `svgIcono`) + `Icono.astro` | Único lugar donde se declaran paths SVG de trazo: cerrar, menú, chevron, flecha, check, estrella, contacto (dirección, teléfono, WhatsApp, correo, horario), redes y avisos (éxito, error, info). Plantillas: `<Icono nombre="cerrar" class="h-5 w-5" grosor={2.5} />`; scripts: `crearIcono(nombre, { clase })`. Los de `valores` siguen en Iconify (vienen del admin) |
+
 Librería: `lib/api.ts` (cliente único + `getInicio()` deduplicado), `lib/types.ts`, `lib/colegio.ts` (enlaces de navegación compartidos).
 
-Pendientes de v1 por portar a esta versión: Pilares (`valores`), video (`video[]`), Sobre nosotros (`historia`), galería del colegio (`galeria_colegio[]`), Contacto (formulario/mapa). Ver `progress-tracker.md`.
+Pendientes de v1 por portar a esta versión: Pilares (`valores`), video (`video[]`), Sobre nosotros (`historia`), galería del colegio (`galeria_colegio[]`). Ver `progress-tracker.md`.

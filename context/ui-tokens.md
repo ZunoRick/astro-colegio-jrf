@@ -16,6 +16,7 @@
 --color-dorado-claro:  #f7c96a;
 --color-gris:          #F4F4F4;
 --color-texto:         #1A1A1A;
+--color-error:         #B91C1C;
 ```
 
 ### Roles de cada color
@@ -31,6 +32,7 @@
 | `--color-dorado-claro` | Acento suave | Fondos de realce, badges, detalles |
 | `--color-gris` | Neutro superficie | Fondos neutros, separadores suaves |
 | `--color-texto` | **Texto base** | Cuerpo de texto y titulares sobre fondos claros |
+| `--color-error` | Error de formulario | Mensajes y borde de campo inválido; nunca como acento |
 
 **Reglas de uso**
 - **Azul = estructura y marca. Dorado = acción y realce.** No inviertas los roles (el dorado no es fondo de página; el azul no es el color de todos los botones).

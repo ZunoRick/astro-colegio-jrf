@@ -27,7 +27,12 @@ Decisión del cliente: de las maquetas se eligió **`test/Ai-solution-v1` como r
 - ✅ Página 404 (`pages/404.astro`) + `public/.htaccess` (`ErrorDocument`). Falta comprobar en el hosting real
 - ⬜ Gate completo de `design-taste-frontend`, pasada de `impeccable` y registro de waivers (solo se verificó con capturas a 1440 y 390)
 - ⬜ Prueba real en móvil del menú, del modal con varios banners y del cierre animado del modal
-- ⬜ Páginas Nosotros, Servicios, Instalaciones, Contacto, Inscripciones (siguen sin hacerse en esta rama)
+- ✅ Inscripciones (`/inscripciones`): campos del formulario anterior del colegio (2026-12-10). Probado en Brave con API falsa (422/429, `pdf` null, correo) y de extremo a extremo con Laravel local (201, PDF descargado, correo aceptado). `copy-lint` 0/0
+- ✅ Aviso de privacidad (`/aviso-de-privacidad`, versión 2026-12, enlace en el pie) + casilla de consentimiento (`acepta_aviso`). CURP única por ciclo (422 en `alumno.curp`). Probado de extremo a extremo con Laravel local
+- 🟨 Inscripciones, pendiente: **revisión legal del aviso (BORRADOR) antes de producción**, confirmar razón social en el panel, gate completo y pasada de `impeccable`, prueba en móvil real
+- ✅ Contacto: formulario (`FormContacto`, POST `/api/contacto`, solo envía correo; honeypot `sitio_web`; 422/429/502) junto a datos y mapa
+- ⬜ Contacto, pendiente: enlazar el aviso de privacidad en el formulario (hoy no lo enlaza) y probarlo de extremo a extremo con Laravel local
+- ⬜ Páginas Nosotros, Servicios, Instalaciones
 
 ### Decisiones de esta rama
 
@@ -95,7 +100,7 @@ Lo de abajo describe la v2. Es una **maqueta por aprobar**, no el sitio final.
 - 🟨 Nosotros — maquetada; forma de datos provisional; sin nombres ni fotos de personal
 - 🟨 Servicios — maquetada; forma de datos provisional; contenido de ejemplo
 - 🟨 Instalaciones — maquetada con las 12 fotos reales; forma de datos provisional
-- 🟨 Contacto — maquetada con datos reales; forma de datos provisional
+- ✅ Contacto (`pages/contacto.astro`) — datos de `/api/contenido/contacto` (dirección, teléfonos, WhatsApp, correos, horarios, redes si hay URL) + mapa incrustado con `coordenadas`; tres estados; sin datos → respaldo de `lib/colegio.ts`
 
 Verificadas con `copy-lint` y capturas a 1440 y 390. **No** pasaron por el gate completo.
 
@@ -160,10 +165,10 @@ _Necesitan respuesta del cliente o del backend antes de dar Inicio por terminado
 
 _Lo que impide avanzar (normalmente `TODO(backend)`)._
 
-- Rutas y forma de datos de Nosotros / Servicios / Instalaciones / Contacto.
+- Rutas y forma de datos de Nosotros / Servicios / Instalaciones.
 - ~~Forma del slot `video` de Inicio~~ (resuelto 2026-11-14).
 - Endpoint de testimonios (GET/POST) sin contrato.
-- Contrato del POST de preinscripción y respuesta con el PDF.
+- Preinscripción: el endpoint debe estar desplegado en el backend de `PUBLIC_API_URL`, con CORS y correo configurados.
 - Mecanismo de publicación de `dist/` y CORS de producción.
 - Valor de `PUBLIC_API_URL` **definitivo**: hoy apunta al hosting de pruebas (`deeppink-seal-392113.hostingersite.com`); se espera el dominio correcto. Está horneado en el bundle: hay que reconstruir al cambiarlo. Verificar CORS del dominio de producción.
 - Fotos que faltan: retratos de directivos y docentes, fachada, alumnos en clase, talleres en curso.
@@ -178,6 +183,6 @@ _Lo que impide avanzar (normalmente `TODO(backend)`)._
 - (`feat/layout-base`) El botón de `por_que_elegir.cta_texto` lleva a `/contacto`: ¿o a `/inscripciones`?
 
 - ¿Qué maqueta se continúa: v1 o v2?
-- `MascotaInfo`, `PromoModal` y el formulario de contacto de la v1 no existen en la v2 (sin equivalente en la API).
+- `MascotaInfo` y `PromoModal` de la v1 no existen en la v2 (sin equivalente en la API). El formulario de contacto sí existe en `feat/layout-base` (`FormContacto`, POST `/api/contacto`).
 - ¿Se retira `photoswipe`?
 - El botón "Solicitar un recorrido" abre un `mailto:` (igual que la página en producción). ¿Se queda así o lleva a un formulario?

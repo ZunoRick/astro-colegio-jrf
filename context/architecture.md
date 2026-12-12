@@ -91,8 +91,9 @@ sitio-publico/
 │   │   ├── nosotros/              → Islas de Nosotros
 │   │   ├── servicios/             → …
 │   │   ├── inscripciones/         → Formulario de preinscripción
+│   │   ├── legal/                 → Aviso de privacidad (texto + modal)
 │   │   ├── instalaciones/         → Galerías
-│   │   ├── contacto/              → Datos + mapa
+│   │   ├── contacto/              → Formulario de contacto (datos y mapa en la página)
 │   │   ├── layout/                → Header, Footer, Nav (compartidos)
 │   │   └── ui/                     → Icon, Skeleton, SectionError, Button… (primitivos)
 │   ├── lib/
@@ -166,8 +167,9 @@ export const api = {
   getServicios:     (signal?: AbortSignal) => getJson<ServiciosData>("/servicios", signal),
   getInstalaciones: (signal?: AbortSignal) => getJson<InstalacionesData>("/instalaciones", signal),
   getContacto:      (signal?: AbortSignal) => getJson<ContactoData>("/contacto", signal),
-  // Preinscripción es POST y devuelve el PDF / referencia — confirmar contrato con backend
-  postPreinscripcion: (payload: PreinscripcionInput) => { /* TODO(backend) */ },
+  // POST confirmados (ver tabla): preinscripción (devuelve folio + PDF) y contacto
+  enviarPreinscripcion: (datos: PreinscripcionInput, signal?: AbortSignal) => post<PreinscripcionResultado>("/api/preinscripciones", datos, signal),
+  enviarContacto:       (datos: ContactoInput, signal?: AbortSignal) => post<null>("/api/contacto", datos, signal),
 };
 ```
 
@@ -176,12 +178,13 @@ export const api = {
 | Endpoint | Método | Estado | Devuelve |
 | --- | --- | --- | --- |
 | `/api/contenido/inicio` | GET | **Confirmado** | `hero[]`, `video[]`, `banners[]`, `por_que_elegir`, `valores`, `historia`, `galeria_colegio[]` |
-| `/api/contenido/contacto` | GET | **Confirmado** | `institucional`, `correo_principal`, `telefono_principal`, `whatsapp`, `correos_extra[]`, `telefonos_extra[]`, `direccion`, `direccion_completa`, `coordenadas`, `horarios[]`, `redes` |
+| `/api/contenido/contacto` | GET | **Confirmado** | `institucional`, `correo_principal`, `telefono_principal`, `whatsapp`, `direccion`, `direccion_completa`, `coordenadas`, `horarios[]`, `redes` |
 | `/home` | GET | _Ruta antigua del contexto_ | Sustituida por `/api/contenido/inicio` |
 | `/nosotros` | GET | `TODO(backend)` | directivos, profesores |
 | `/servicios` | GET | `TODO(backend)` | clases, talleres, after class |
 | `/instalaciones` | GET | `TODO(backend)` | galerías (imagen/video) |
-| preinscripción | POST | `TODO(backend)` | resultado + PDF descargable |
+| `/api/preinscripciones` | POST | **Confirmado** (2026-12-10, forma en `lib/types.ts`) | Pide `acepta_aviso: true`; CURP única por ciclo. 201 `{folio, pdf{nombre, contenido_base64}\|null, correo_url}` · 422 `errors` con notación de punto · 429 (5/min por IP). POST a `correo_url` envía el PDF adjunto por correo, no un enlace (3/h, caduca en 24 h) |
+| `/api/contacto` | POST | **Confirmado** (forma en `lib/types.ts`, `ContactoInput`) | Envía el mensaje al correo del colegio; no se guarda. Campo `sitio_web` (honeypot) debe ir vacío. 201 · 422 `errors` · 429 · 502 si falla el correo |
 | testimonios | GET | `TODO(backend)` | `Testimonio[]` (`nombre`, `calificacion` 1–5, `opinion`). Hoy: ejemplos solo en dev; en producción `[]` y la sección se oculta |
 | testimonios | POST | `TODO(backend)` | recibe `NuevoTestimonio` (`nombre`, `correo`, `calificacion`, `opinion`). Hoy: éxito simulado en `api.enviarTestimonio` |
 
