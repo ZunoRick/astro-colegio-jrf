@@ -1,0 +1,27 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { ICONOS, type NombreIcono } from './iconos';
+
+interface Props extends Omit<HTMLAttributes<'svg'>, 'fill' | 'stroke'> {
+	nombre: NombreIcono;
+	/** Grosor del trazo. Por defecto 2. */
+	grosor?: number;
+	/** Relleno sólido en lugar de solo trazo. */
+	relleno?: boolean;
+}
+
+const { nombre, grosor = 2, relleno = false, ...resto } = Astro.props;
+---
+
+<svg
+	viewBox="0 0 24 24"
+	fill={relleno ? 'currentColor' : 'none'}
+	stroke="currentColor"
+	stroke-width={grosor}
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+	{...resto}
+>
+	<path d={ICONOS[nombre]}></path>
+</svg>

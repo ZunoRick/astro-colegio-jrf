@@ -12,11 +12,6 @@ export interface Institucional {
 	rfc: string;
 }
 
-export interface EtiquetaValor {
-	etiqueta: string;
-	valor: string;
-}
-
 export interface Direccion {
 	calle: string;
 	colonia: string;
@@ -44,8 +39,6 @@ export interface ContactoData {
 	correo_principal: string;
 	telefono_principal: string;
 	whatsapp: string;
-	correos_extra: EtiquetaValor[];
-	telefonos_extra: EtiquetaValor[];
 	direccion: Direccion;
 	direccion_completa: string;
 	coordenadas: { latitud: number; longitud: number } | null;
@@ -141,6 +134,80 @@ export interface NuevoTestimonio {
 	opinion: string;
 }
 
+export type Parentesco = 'madre' | 'padre' | 'tutor_legal' | 'otro';
+
+export interface Domicilio {
+	calle: string;
+	numero_exterior: string;
+	/** Opcional: "". */
+	numero_interior: string;
+	colonia: string;
+	municipio: string;
+	entidad: string;
+	codigo_postal: string;
+}
+
+interface Persona {
+	apellido_paterno: string;
+	/** Opcional: "". */
+	apellido_materno: string;
+	nombre: string;
+	edad: number;
+	domicilio: Domicilio;
+}
+
+/** Cuerpo de POST /api/preinscripciones. */
+export interface PreinscripcionInput {
+	alumno: Persona & {
+		/** 1 a 6. */
+		grado: number;
+		/** "AAAA-AAAA". */
+		ciclo_escolar: string;
+		/** "YYYY-MM-DD". */
+		fecha_nacimiento: string;
+		genero: 'F' | 'M';
+		curp: string;
+		lugar_nacimiento: string;
+		religion: string;
+		tipo_sangre: string;
+		inscrito_otra_escuela: boolean;
+		/** "" si no estuvo inscrito en otra escuela. */
+		escuela_procedencia: string;
+	};
+	tutor: Persona & {
+		parentesco: Parentesco;
+		escolaridad: string;
+		ocupacion: string;
+	};
+	contacto: {
+		telefono_celular: string;
+		telefono_fijo: string;
+		telefono_oficina: string;
+		email: string;
+	};
+	/** Cómo se enteró del colegio; se omite si no eligió. Nunca 'sitio_web' (422). */
+	fuente?:
+		| 'recomendacion_familiar'
+		| 'familiar_inscrito'
+		| 'preescolar_incorporado'
+		| 'evento'
+		| 'redes'
+		| 'cartel_publicitario'
+		| 'otro';
+	/** Consentimiento expreso del aviso de privacidad; false → 422. */
+	acepta_aviso: boolean;
+	/** Anti-spam: debe viajar vacío. */
+	sitio_web: string;
+}
+
+export interface PreinscripcionResultado {
+	folio: string;
+	/** null → el registro se guardó, pero el PDF falló. */
+	pdf: { nombre: string; contenido_base64: string } | null;
+	/** Endpoint temporal (24 h): un POST aquí hace que el backend envíe el PDF adjunto al correo del tutor. El correo lleva el PDF, no un enlace. */
+	correo_url: string;
+}
+
 /**
  * Respuesta de GET /api/contenido/inicio.
  * Solo se tipan los slots que ya se consumen.
@@ -153,4 +220,16 @@ export interface InicioData {
 	valores?: Valores;
 	historia?: Historia;
 	galeria_colegio?: MediaItem[];
+}
+
+/** Cuerpo de POST /api/contacto (confirmado). Solo llega al correo del colegio; no se guarda. */
+export interface ContactoInput {
+	nombre: string;
+	email: string;
+	/** "" si no lo dio; no se envía. */
+	telefono?: string;
+	asunto?: string;
+	mensaje: string;
+	/** Anti-spam: debe viajar vacío. */
+	sitio_web: string;
 }

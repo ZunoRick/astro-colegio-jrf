@@ -1,0 +1,35 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'input'> {
+	name: string;
+	etiqueta: string;
+	opcional?: boolean;
+	ancho?: string;
+}
+
+const {
+	name,
+	etiqueta,
+	opcional = false,
+	ancho,
+	type = 'text',
+	...resto
+} = Astro.props;
+---
+
+<div data-campo={name} class={ancho}>
+	<label for={name} class="rotulo-campo">
+		{etiqueta}
+		{opcional && <span class="font-normal text-texto/60"> (opcional)</span>}
+	</label>
+	<input
+		id={name}
+		name={name}
+		type={type}
+		required={!opcional}
+		autocomplete="off"
+		class="control"
+		{...resto}
+	/>
+</div>

@@ -11,6 +11,7 @@
 	--color-dorado-claro: #f7c96a;
 	--color-gris: #f4f4f4;
 	--color-texto: #1a1a1a;
+	--color-error: #b91c1c;
 
 	/* Typography */
 	--font-display: 'Outfit', sans-serif;
@@ -80,5 +81,25 @@
 	}
 	:is(header, footer, #inicio, #testimonios) :focus-visible {
 		outline-color: var(--color-dorado);
+	}
+}
+
+/* Controles de formulario compartidos (Campo, Selector, Opciones, Preinscripción y Contacto). */
+@layer components {
+	.rotulo-campo {
+		@apply mb-1.5 block font-display text-sm font-semibold text-texto;
+	}
+	.control {
+		@apply min-h-12 w-full rounded-xl border border-azul/30 bg-white px-4 py-3 text-base text-texto outline-none transition-[border-color,box-shadow] duration-150 focus:border-azul focus:ring-4 focus:ring-azul/15;
+	}
+	.control[aria-invalid='true'] {
+		@apply border-error;
+	}
+	.boton {
+		@apply inline-flex min-h-12 items-center justify-center rounded-full px-8 py-3 font-display text-base font-bold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:cursor-wait disabled:opacity-70;
+	}
+	/* `display` de .boton no debe ganar al atributo hidden. */
+	.boton[hidden] {
+		display: none;
 	}
 }
