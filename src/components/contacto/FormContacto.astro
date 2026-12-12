@@ -1,0 +1,216 @@
+---
+import Campo from '@/components/ui/Campo.astro';
+---
+
+<div
+	id="contacto-form"
+	class="rounded-3xl bg-white p-5 shadow-xl shadow-azul-oscuro/10 sm:p-8"
+>
+	<h2 class="font-display text-2xl font-extrabold text-azul">Escríbenos</h2>
+	<p class="mt-2 text-texto/80">
+		Tu mensaje llega directo al correo del colegio. Te respondemos en horario de
+		atención.
+	</p>
+
+	<noscript>
+		<p class="mt-4 rounded-2xl bg-gris p-4">
+			Para usar el formulario activa JavaScript, o escríbenos al correo de
+			arriba.
+		</p>
+	</noscript>
+
+	<form id="cf" method="post" novalidate class="mt-6">
+		<p
+			id="cf-alerta"
+			role="alert"
+			class="mb-5 hidden rounded-2xl border border-error/30 bg-error/5 p-4 text-error"
+		></p>
+
+		<div class="grid gap-5 sm:grid-cols-2">
+			<Campo
+				name="nombre"
+				etiqueta="Nombre"
+				maxlength="100"
+				autocomplete="name"
+			/>
+			<Campo
+				name="email"
+				etiqueta="Correo electrónico"
+				type="email"
+				inputmode="email"
+				maxlength="255"
+				autocomplete="email"
+			/>
+			<Campo
+				name="telefono"
+				etiqueta="Teléfono"
+				type="tel"
+				inputmode="numeric"
+				maxlength="10"
+				autocomplete="tel"
+				opcional
+			/>
+			<Campo name="asunto" etiqueta="Asunto" maxlength="150" opcional />
+			<div data-campo="mensaje" class="sm:col-span-2">
+				<label for="mensaje" class="rotulo-campo">
+					Mensaje
+				</label>
+				<textarea
+					id="mensaje"
+					name="mensaje"
+					required
+					rows="5"
+					maxlength="2000"
+					class="control"
+				></textarea>
+			</div>
+		</div>
+
+		<!-- Anti-spam: invisible para personas; debe llegar vacío. -->
+		<div class="absolute -left-[9999px]" aria-hidden="true">
+			<label for="sitio_web">Sitio web</label>
+			<input
+				id="sitio_web"
+				name="sitio_web"
+				type="text"
+				tabindex="-1"
+				autocomplete="off"
+			/>
+		</div>
+
+		<button
+			id="cf-enviar"
+			type="submit"
+			class="boton mt-6 bg-dorado text-texto shadow-lg shadow-dorado/30 hover:bg-dorado-oscuro"
+		>
+			Enviar mensaje
+		</button>
+	</form>
+</div>
+
+<script>
+	import { api, ApiError } from '@/lib/api';
+	import {
+		AVISO_TELEFONO,
+		limpiarTelefono,
+		telefonoValido,
+	} from '@/lib/telefono';
+	import { mostrarToast } from '@/lib/toast';
+	import type { ContactoInput } from '@/lib/types';
+
+	const $ = (id: string) => document.getElementById(id)!;
+	const form = $('cf') as HTMLFormElement;
+	const alerta = $('cf-alerta');
+	const boton = $('cf-enviar') as HTMLButtonElement;
+	let enviando = false;
+
+	const valor = (n: string) => String(new FormData(form).get(n) ?? '').trim();
+	const caja = (n: string) =>
+		form.querySelector<HTMLElement>(`[data-campo="${n}"]`);
+	const largo = (max: number, falta: string) => (v: string) =>
+		!v ? falta : v.length > max ? `Usa ${max} caracteres como máximo.` : '';
+
+	const REGLAS: Record<string, (v: string) => string> = {
+		nombre: largo(100, 'Escribe tu nombre.'),
+		email: (v) =>
+			v.length <= 255 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+				? ''
+				: 'Escribe un correo válido, como nombre@correo.com.',
+		telefono: (v) => (!v || telefonoValido(v) ? '' : AVISO_TELEFONO),
+		asunto: (v) => (v.length > 150 ? 'Usa 150 caracteres como máximo.' : ''),
+		mensaje: largo(2000, 'Escribe tu mensaje.'),
+	};
+
+	function marcar(nombre: string, motivo: string) {
+		const c = caja(nombre);
+		if (!c) return;
+		const id = `cf-${nombre}-error`;
+		let p = document.getElementById(id);
+		if (motivo) {
+			if (!p) {
+				p = document.createElement('p');
+				p.id = id;
+				p.className = 'mt-1.5 text-sm text-error';
+				c.append(p);
+			}
+			p.textContent = motivo;
+		} else p?.remove();
+		for (const x of c.querySelectorAll<HTMLElement>('input,textarea')) {
+			x.setAttribute('aria-invalid', String(Boolean(motivo)));
+			if (motivo) x.setAttribute('aria-describedby', id);
+			else x.removeAttribute('aria-describedby');
+		}
+	}
+
+	const mostrarAlerta = (t: string) => {
+		alerta.textContent = t;
+		alerta.classList.toggle('hidden', !t);
+	};
+
+	form.addEventListener('input', (e) => {
+		const campo = e.target as HTMLInputElement;
+		if (campo.type === 'tel') campo.value = limpiarTelefono(campo.value);
+		const n = campo.name;
+		if (document.getElementById(`cf-${n}-error`)) marcar(n, '');
+	});
+
+	function cuerpo(): ContactoInput {
+		const d: ContactoInput = {
+			nombre: valor('nombre'),
+			email: valor('email'),
+			mensaje: valor('mensaje'),
+			sitio_web: valor('sitio_web'),
+		};
+		if (valor('telefono')) d.telefono = valor('telefono');
+		if (valor('asunto')) d.asunto = valor('asunto');
+		return d;
+	}
+
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		if (enviando) return;
+		mostrarAlerta('');
+		const malos = Object.keys(REGLAS).filter((n) => {
+			const motivo = REGLAS[n](valor(n));
+			marcar(n, motivo);
+			return motivo;
+		});
+		if (malos.length)
+			return void form
+				.querySelector<HTMLElement>(`[name="${malos[0]}"]`)
+				?.focus();
+
+		enviando = true;
+		boton.disabled = true;
+		boton.textContent = 'Enviando…';
+		form.setAttribute('aria-busy', 'true');
+		try {
+			await api.enviarContacto(cuerpo(), AbortSignal.timeout(30_000));
+			form.reset();
+			mostrarToast('Recibimos tu mensaje. Te responderemos pronto.');
+		} catch (error) {
+			const { status, errores, mensaje } =
+				error instanceof ApiError ? error : new ApiError(0);
+			if (status === 429)
+				mostrarAlerta(
+					'Demasiados intentos. Espera un minuto e inténtalo de nuevo.',
+				);
+			else if (status === 422 && Object.keys(errores).some((n) => caja(n))) {
+				const conocidos = Object.keys(errores).filter((n) => caja(n));
+				conocidos.forEach((n) => marcar(n, errores[n][0]));
+				mostrarAlerta('Revisa los datos marcados.');
+				form.querySelector<HTMLElement>(`[name="${conocidos[0]}"]`)?.focus();
+			} else if (status === 502 && mensaje)
+				mostrarAlerta(`${mensaje} Tus datos siguen aquí.`);
+			else
+				mostrarAlerta(
+					'No pudimos enviar tu mensaje. Tus datos siguen aquí; inténtalo de nuevo en unos minutos.',
+				);
+		} finally {
+			enviando = false;
+			boton.disabled = false;
+			boton.textContent = 'Enviar mensaje';
+			form.removeAttribute('aria-busy');
+		}
+	});
+</script>

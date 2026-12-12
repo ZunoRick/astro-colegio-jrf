@@ -1,0 +1,276 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FormContacto from '@/components/contacto/FormContacto.astro';
+import { colegio } from '@/lib/colegio';
+---
+
+<BaseLayout
+	title="Contacto | Colegio Jesús Romero Flores"
+	description="Dirección, teléfono, correo y horario de atención del Colegio Jesús Romero Flores, primaria en Santa Fe, Álvaro Obregón, CDMX."
+>
+	<section class="bg-azul-suave" aria-labelledby="contacto-titulo">
+		<div class="mx-auto w-full max-w-6xl px-4 py-12 md:px-8 lg:py-16">
+			<h1
+				id="contacto-titulo"
+				class="font-display text-3xl font-extrabold leading-tight text-azul [text-wrap:balance] sm:text-4xl"
+			>
+				Contacto
+			</h1>
+			<p class="mt-3 max-w-xl text-lg leading-relaxed text-texto/80">
+				Escríbenos, llámanos o visítanos. Con gusto resolvemos tus dudas sobre
+				el colegio.
+			</p>
+
+			<div class="mt-10 grid gap-6 lg:grid-cols-[1fr_1.25fr] lg:items-start">
+				<div
+					id="contacto-datos"
+					class="rounded-3xl bg-white p-5 shadow-xl shadow-azul-oscuro/10 sm:p-8"
+					aria-live="polite"
+					aria-busy="true"
+				>
+					<h2 class="mb-2 font-display text-2xl font-extrabold text-azul">
+						Datos del colegio
+					</h2>
+					<ul id="contacto-lista" class="divide-y divide-azul/10">
+						{[0, 1, 2, 3].map(() => (
+							<li class="py-4" aria-hidden="true">
+								<div class="h-14 animate-pulse rounded-xl bg-azul-suave" />
+							</li>
+						))}
+					</ul>
+					<div
+						id="contacto-redes"
+						class="mt-4 border-t border-azul/10 pt-5"
+						hidden
+					>
+						<h3 class="mb-3 font-display text-sm font-bold uppercase tracking-wider text-azul-oscuro">
+							Síguenos
+						</h3>
+						<ul id="contacto-redes-lista" class="flex flex-wrap gap-3"></ul>
+					</div>
+				</div>
+
+				<FormContacto />
+			</div>
+
+			<div
+				id="contacto-mapa"
+				class="mt-6 overflow-hidden rounded-3xl bg-white shadow-xl shadow-azul-oscuro/10"
+				hidden
+			>
+				<iframe
+					id="contacto-mapa-frame"
+					title="Mapa de la ubicación del colegio"
+					class="block h-72 w-full border-0 sm:h-96"
+					loading="lazy"
+					referrerpolicy="no-referrer-when-downgrade"
+					allowfullscreen
+				></iframe>
+				<div class="flex flex-wrap items-center justify-between gap-2 p-4 sm:px-6">
+					<p id="contacto-mapa-direccion" class="text-texto/80"></p>
+					<a
+						id="contacto-mapa-enlace"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex min-h-11 items-center font-display font-bold text-azul underline underline-offset-4 hover:text-azul-claro"
+					>
+						Cómo llegar
+					</a>
+				</div>
+			</div>
+
+			<p
+				id="contacto-error"
+				role="alert"
+				class="mt-6 hidden rounded-2xl border border-error/30 bg-error/5 p-4 text-error"
+			></p>
+		</div>
+	</section>
+</BaseLayout>
+
+<script define:vars={{ respaldo: colegio }}>
+	window.__colegio = respaldo;
+</script>
+
+<script>
+	import { api } from '@/lib/api';
+	import { crearIcono, type NombreIcono } from '@/components/ui/icons/iconos';
+	import { el, limpio } from '@/lib/dom';
+	import type { ContactoData } from '@/lib/types';
+
+	const respaldo = (
+		window as unknown as {
+			__colegio: { direccion: string; correo: string; telefono: string };
+		}
+	).__colegio;
+	const $ = (id: string) => document.getElementById(id)!;
+	const lista = $('contacto-lista');
+	const datos = $('contacto-datos');
+
+	const soloDigitos = (v: string) => v.replace(/\D/g, '');
+
+	function enlace(texto: string, href: string, externo = false) {
+		const a = el(
+			'a',
+			'font-semibold text-azul underline-offset-4 hover:underline [overflow-wrap:anywhere]',
+			texto,
+		);
+		a.href = href;
+		if (externo) {
+			a.target = '_blank';
+			a.rel = 'noopener noreferrer';
+		}
+		return a;
+	}
+
+	/** Fila de la tarjeta de datos: ícono + rótulo + líneas de contenido. */
+	function tarjeta(
+		icono: NombreIcono,
+		rotulo: string,
+		lineas: (string | HTMLElement)[],
+	) {
+		const li = el('li', 'flex items-start gap-4 py-4');
+		const marco = el(
+			'span',
+			'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-azul-suave text-azul',
+		);
+		marco.append(crearIcono(icono, { clase: 'h-5 w-5' }));
+		const cuerpo = el('div', 'min-w-0');
+		cuerpo.append(
+			el(
+				'h2',
+				'font-display text-sm font-bold uppercase tracking-wider text-azul-oscuro',
+				rotulo,
+			),
+		);
+		for (const l of lineas) {
+			const p = el('p', 'mt-0.5 text-lg leading-snug text-texto');
+			p.append(l);
+			cuerpo.append(p);
+		}
+		li.append(marco, cuerpo);
+		return li;
+	}
+
+	function pintarMapa(d: ContactoData) {
+		const c = d.coordenadas;
+		if (!c || !Number.isFinite(c.latitud) || !Number.isFinite(c.longitud))
+			return;
+		const q = `${c.latitud},${c.longitud}`;
+		($('contacto-mapa-frame') as HTMLIFrameElement).src =
+			`https://www.google.com/maps?q=${q}&z=16&output=embed`;
+		($('contacto-mapa-enlace') as HTMLAnchorElement).href =
+			`https://www.google.com/maps?q=${q}`;
+		$('contacto-mapa-direccion').textContent = limpio(
+			d.direccion_completa || '',
+		);
+		$('contacto-mapa').hidden = false;
+	}
+
+	function pintarRedes(d: ContactoData) {
+		const nombres: Record<string, string> = {
+			facebook: 'Facebook',
+			instagram: 'Instagram',
+			x: 'X',
+			youtube: 'YouTube',
+		};
+		const items: HTMLElement[] = [];
+		for (const [clave, url] of Object.entries(d.redes ?? {})) {
+			if (!url || !(clave in nombres) || !/^https?:\/\//i.test(url)) continue;
+			const li = el('li', '');
+			const a = el(
+				'a',
+				'flex h-11 w-11 items-center justify-center rounded-full bg-azul text-white transition-colors hover:bg-dorado hover:text-texto',
+			);
+			a.href = url;
+			a.target = '_blank';
+			a.rel = 'noopener noreferrer';
+			a.setAttribute('aria-label', nombres[clave]);
+			a.append(crearIcono(clave as NombreIcono, { clase: 'h-5 w-5' }));
+			li.append(a);
+			items.push(li);
+		}
+		if (items.length === 0) return;
+		$('contacto-redes-lista').replaceChildren(...items);
+		$('contacto-redes').hidden = false;
+	}
+
+	function filas(d: ContactoData): HTMLElement[] {
+		const out: HTMLElement[] = [];
+		const direccion = limpio(d.direccion_completa || '');
+		if (direccion) out.push(tarjeta('direccion', 'Dirección', [direccion]));
+
+		if (d.telefono_principal) {
+			out.push(
+				tarjeta('telefono', 'Teléfono', [
+					enlace(
+						d.telefono_principal,
+						`tel:${soloDigitos(d.telefono_principal)}`,
+					),
+				]),
+			);
+		}
+		if (d.whatsapp) {
+			out.push(
+				tarjeta('whatsapp', 'WhatsApp', [
+					enlace(d.whatsapp, `https://wa.me/${soloDigitos(d.whatsapp)}`, true),
+				]),
+			);
+		}
+
+		if (d.correo_principal) {
+			out.push(
+				tarjeta('correo', 'Correo', [
+					enlace(d.correo_principal, `mailto:${d.correo_principal}`),
+				]),
+			);
+		}
+
+		const horarios = (d.horarios ?? [])
+			.map((h) => {
+				const rango =
+					h.apertura && h.cierre ? `${h.apertura} a ${h.cierre} h` : '';
+				const linea = [h.dias, rango].filter(Boolean).join(', ');
+				return linea
+					? h.etiqueta
+						? `${limpio(h.etiqueta)}: ${linea}`
+						: linea
+					: '';
+			})
+			.filter(Boolean);
+		if (horarios.length) out.push(tarjeta('horario', 'Horario', horarios));
+		return out;
+	}
+
+	function mostrarError(texto: string) {
+		const p = $('contacto-error');
+		p.textContent = texto;
+		p.classList.remove('hidden');
+	}
+
+	api
+		.getContacto()
+		.then((d) => {
+			const tarjetas = filas(d);
+			if (tarjetas.length === 0) throw new Error('sin datos');
+			lista.replaceChildren(...tarjetas);
+			pintarRedes(d);
+			pintarMapa(d);
+		})
+		.catch(() => {
+			// Sin API: datos reales de respaldo, sin huecos ni esqueletos eternos.
+			lista.replaceChildren(
+				tarjeta('direccion', 'Dirección', [respaldo.direccion]),
+				tarjeta('telefono', 'Teléfono', [
+					enlace(respaldo.telefono, `tel:${soloDigitos(respaldo.telefono)}`),
+				]),
+				tarjeta('correo', 'Correo', [
+					enlace(respaldo.correo, `mailto:${respaldo.correo}`),
+				]),
+			);
+			mostrarError(
+				'No pudimos cargar el horario ni el mapa. Estos son nuestros datos principales.',
+			);
+		})
+		.finally(() => datos.setAttribute('aria-busy', 'false'));
+</script>
