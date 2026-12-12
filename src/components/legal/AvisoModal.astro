@@ -1,0 +1,87 @@
+---
+import AvisoTexto from './AvisoTexto.astro';
+import Icono from '@/components/ui/icons/Icono.astro';
+---
+
+<dialog
+	id="aviso-modal"
+	aria-labelledby="aviso-modal-titulo"
+	class="m-auto w-[min(92vw,42rem)] bg-transparent p-0 backdrop:bg-azul-oscuro/60"
+>
+	<div
+		id="aviso-panel"
+		class="flex max-h-[85dvh] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+	>
+		<div class="flex items-center justify-between gap-4 border-b border-azul/10 py-3 pl-6 pr-3">
+			<h2
+				id="aviso-modal-titulo"
+				class="font-display text-xl font-extrabold text-azul"
+			>
+				Aviso de privacidad
+			</h2>
+			<button
+				type="button"
+				data-cerrar
+				aria-label="Cerrar aviso de privacidad"
+				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-texto/60 transition-[background-color,transform] duration-150 hover:bg-gris hover:text-texto active:scale-[0.97]"
+			>
+				<Icono nombre="cerrar" grosor={2.5} class="h-5 w-5" />
+			</button>
+		</div>
+		<div class="overflow-y-auto overscroll-contain px-6 py-5" tabindex="0">
+			<AvisoTexto nivel="h3" />
+		</div>
+		<div class="border-t border-azul/10 px-6 py-4">
+			<button
+				type="button"
+				data-cerrar
+				class="min-h-12 w-full rounded-full bg-azul px-8 font-display font-bold text-white transition-[background-color,transform] duration-150 hover:bg-azul-oscuro active:scale-[0.97] sm:ml-auto sm:block sm:w-auto"
+			>
+				Volver al formulario
+			</button>
+		</div>
+	</div>
+</dialog>
+
+<style is:global>
+	html:has(#aviso-modal[open]) {
+		overflow: hidden;
+	}
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import { aviso } from '@/lib/colegio';
+
+	const modal = document.getElementById('aviso-modal') as HTMLDialogElement;
+	const panel = document.getElementById('aviso-panel')!;
+
+	// Cualquier enlace al aviso en esta página (casilla y pie) abre el modal.
+	// El `href` queda para abrirlo en otra pestaña a propósito o sin JavaScript.
+	for (const enlace of document.querySelectorAll(`a[href="${aviso.href}"]`)) {
+		enlace.addEventListener('click', (e) => {
+			const { metaKey, ctrlKey, shiftKey } = e as MouseEvent;
+			if (metaKey || ctrlKey || shiftKey) return;
+			e.preventDefault();
+			modal.showModal();
+			panel.querySelector('[tabindex="0"]')!.scrollTop = 0;
+			gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+				gsap.from(panel, {
+					y: 16,
+					scale: 0.97,
+					opacity: 0,
+					duration: 0.25,
+					ease: 'power3.out',
+					clearProps: 'all',
+				});
+			});
+		});
+	}
+
+	modal
+		.querySelectorAll('[data-cerrar]')
+		.forEach((b) => b.addEventListener('click', () => modal.close()));
+	modal.addEventListener('click', (e) => {
+		if (e.target === modal) modal.close();
+	});
+</script>

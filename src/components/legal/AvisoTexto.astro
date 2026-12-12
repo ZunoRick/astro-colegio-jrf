@@ -1,0 +1,152 @@
+---
+/**
+ * Texto del aviso, compartido por la página y el modal del formulario.
+ * Al cambiarlo, el backend sube `AvisoPrivacidad::VERSION`.
+ */
+import { colegio } from '@/lib/colegio';
+
+interface Props {
+	/** Nivel de los apartados: h2 en la página, h3 dentro del modal. */
+	nivel?: 'h2' | 'h3';
+}
+
+const Titulo = Astro.props.nivel ?? 'h2';
+---
+
+<div class="aviso">
+	<p>Preinscripción. Versión 2026-12.</p>
+
+	<Titulo>Responsable</Titulo>
+	<p>
+		<span data-dato="responsable">{colegio.nombre}</span> (en adelante, el
+		Colegio), con domicilio en
+		<span data-dato="direccion">{colegio.direccion}</span>, es responsable del
+		tratamiento de los datos personales que se recaban en este formulario.
+	</p>
+
+	<Titulo>Datos que recabamos</Titulo>
+	<ul>
+		<li>
+			Del alumno: nombre, fecha de nacimiento, edad, género, CURP, lugar de
+			nacimiento, domicilio y escuela de procedencia.
+		</li>
+		<li>
+			Del padre, madre o tutor: nombre, parentesco, edad, último grado de
+			estudios, ocupación y domicilio.
+		</li>
+		<li>De contacto: teléfonos y correo electrónico.</li>
+	</ul>
+	<p>
+		<strong>Datos personales sensibles:</strong> religión y tipo de sangre del
+		alumno (este último relacionado con su salud).
+	</p>
+
+	<Titulo>Finalidades</Titulo>
+	<p>Usamos los datos para:</p>
+	<ol>
+		<li>Registrar y dar seguimiento a la solicitud de preinscripción.</li>
+		<li>Contactar a la familia sobre el proceso de admisión.</li>
+		<li>
+			Generar el comprobante de preinscripción y enviarlo por correo si se
+			solicita.
+		</li>
+		<li>
+			Atender al alumno en caso de una emergencia médica (tipo de sangre).
+		</li>
+	</ol>
+	<p>
+		No los usamos para publicidad ni para finalidades distintas a las
+		anteriores.
+	</p>
+
+	<Titulo>Transferencias</Titulo>
+	<p>
+		No vendemos ni compartimos los datos con terceros, salvo cuando una
+		autoridad competente lo requiera o la ley lo exija. Utilizamos proveedores
+		de alojamiento y almacenamiento que tratan los datos por cuenta del Colegio.
+	</p>
+
+	<Titulo>Menores de edad</Titulo>
+	<p>
+		Los datos del alumno solo pueden proporcionarlos su padre, madre o tutor
+		legal.
+	</p>
+
+	<Titulo>Derechos ARCO y revocación</Titulo>
+	<p>
+		Puedes solicitar el acceso, rectificación, cancelación u oposición al
+		tratamiento de tus datos, o revocar tu consentimiento, escribiendo a{' '}
+		<a data-dato="correo" href={`mailto:${colegio.correo}`}>
+			{colegio.correo}
+		</a>
+		o llamando al{' '}
+		<a data-dato="telefono" href={`tel:${colegio.telefono.replace(/\D/g, '')}`}>
+			{colegio.telefono}
+		</a>
+		. Indica tu nombre, el nombre del alumno, el medio para responderte, el
+		derecho que quieres ejercer y adjunta una identificación que acredite tu
+		relación con el alumno. Responderemos en los plazos que marca la Ley Federal
+		de Protección de Datos Personales en Posesión de los Particulares.
+	</p>
+
+	<Titulo>Cambios a este aviso</Titulo>
+	<p>Cualquier cambio se publicará en esta misma página.</p>
+</div>
+
+<style is:global>
+	@reference '../../styles/global.css';
+
+	.aviso :is(h2, h3) {
+		@apply mb-3 mt-10 font-display text-xl font-bold text-azul-oscuro;
+	}
+	.aviso p,
+	.aviso li {
+		@apply leading-relaxed text-texto/85 [text-wrap:pretty];
+	}
+	.aviso p + p,
+	.aviso ul + p,
+	.aviso ol + p {
+		@apply mt-4;
+	}
+	.aviso ul {
+		@apply mb-4 list-disc space-y-2 pl-6;
+	}
+	.aviso ol {
+		@apply mt-2 list-decimal space-y-2 pl-6;
+	}
+	.aviso a {
+		@apply font-bold text-azul underline underline-offset-2 [overflow-wrap:anywhere];
+	}
+</style>
+
+<script>
+	import { api } from '@/lib/api';
+
+	// Si la API falla o un dato viene vacío, queda el respaldo estático (sin huecos).
+	api
+		.getContacto()
+		.then((d) => {
+			const datos = {
+				responsable:
+					d.institucional?.razon_social || d.institucional?.nombre_oficial,
+				direccion: d.direccion_completa,
+				correo: d.correo_principal,
+				telefono: d.telefono_principal,
+			};
+			for (const [clave, valor] of Object.entries(datos)) {
+				if (!valor?.trim()) continue;
+				for (const nodo of document.querySelectorAll<HTMLElement>(
+					`[data-dato="${clave}"]`,
+				)) {
+					nodo.textContent = valor.trim();
+					if (nodo instanceof HTMLAnchorElement) {
+						nodo.href =
+							clave === 'correo'
+								? `mailto:${valor.trim()}`
+								: `tel:${valor.replace(/\D/g, '')}`;
+					}
+				}
+			}
+		})
+		.catch(() => {});
+</script>
