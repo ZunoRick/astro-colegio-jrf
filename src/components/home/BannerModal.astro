@@ -1,4 +1,5 @@
 ---
+import Icono from '@/components/ui/icons/Icono.astro';
 ---
 
 <dialog
@@ -13,18 +14,7 @@
 			class="absolute right-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white transition-colors duration-200 hover:bg-black/80 active:scale-95"
 			aria-label="Cerrar aviso"
 		>
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				width="16"
-				height="16"
-				fill="none"
-				viewBox="0 0 24 24"
-				stroke="currentColor"
-				stroke-width="2.5"
-				aria-hidden="true"
-			>
-				<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-			</svg>
+			<Icono nombre="cerrar" grosor={2.5} class="h-4 w-4" />
 		</button>
 
 		<div id="banner-slides" class="relative"></div>
@@ -62,6 +52,7 @@
 </dialog>
 
 <script>
+	import { svgIcono } from '@/components/ui/icons/iconos';
 	import gsap from 'gsap';
 	import { api } from '@/lib/api';
 	import type { Banner } from '@/lib/types';

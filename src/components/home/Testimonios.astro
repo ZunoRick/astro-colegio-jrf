@@ -1,6 +1,6 @@
 ---
-const ESTRELLA =
-	'M11.48 3.5a.56.56 0 0 1 1.04 0l2.13 5.11a.56.56 0 0 0 .47.35l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 0 0-.19.56l1.29 5.39a.56.56 0 0 1-.84.61l-4.73-2.89a.56.56 0 0 0-.58 0L6.98 20.54a.56.56 0 0 1-.84-.61l1.29-5.39a.56.56 0 0 0-.18-.56l-4.2-3.6a.56.56 0 0 1 .32-.99l5.52-.44a.56.56 0 0 0 .48-.35L11.48 3.5Z';
+import Icono from '@/components/ui/icons/Icono.astro';
+
 const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 ---
 
@@ -59,7 +59,7 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 			aria-label="Cerrar formulario"
 			class="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-texto/50 transition-colors hover:bg-gris hover:text-texto focus-visible:outline-2 focus-visible:outline-azul active:scale-95"
 		>
-			<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12"></path></svg>
+			<Icono nombre="cerrar" grosor={2.5} class="h-5 w-5" />
 		</button>
 
 		<h2 id="test-modal-titulo" class="mb-1 pr-10 font-display text-2xl font-extrabold text-azul">Comparte tu opinión</h2>
@@ -87,9 +87,7 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 							<>
 								<input id={`tf-est-${n}`} type="radio" name="calificacion" value={n} class="sr-only" />
 								<label for={`tf-est-${n}`} title={NOMBRES[n]} class="cursor-pointer rounded-lg p-1">
-									<svg viewBox="0 0 24 24" class="h-9 w-9 fill-transparent stroke-dorado-oscuro/60 transition-[fill,stroke,transform] duration-150" stroke-width="1.5" aria-hidden="true">
-										<path stroke-linecap="round" stroke-linejoin="round" d={ESTRELLA} />
-									</svg>
+									<Icono nombre="estrella" grosor={1.5} class="h-9 w-9 fill-transparent stroke-dorado-oscuro/60 transition-[fill,stroke,transform] duration-150" />
 									<span class="sr-only">{n} {n === 1 ? 'estrella' : 'estrellas'}: {NOMBRES[n]}</span>
 								</label>
 							</>
