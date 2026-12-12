@@ -1,0 +1,44 @@
+---
+import Campo from '@/components/ui/Campo.astro';
+import Selector from './Selector.astro';
+import { ENTIDADES } from '@/lib/preinscripcion';
+
+interface Props {
+	de: 'alumno' | 'tutor';
+}
+
+const n = (campo: string) => `${Astro.props.de}.domicilio.${campo}`;
+---
+
+<div class="grid gap-5 sm:grid-cols-2">
+	<Campo
+		name={n('calle')}
+		etiqueta="Calle"
+		maxlength="150"
+		ancho="sm:col-span-2"
+	/>
+	<Campo
+		name={n('numero_exterior')}
+		etiqueta="Número exterior"
+		maxlength="20"
+	/>
+	<Campo
+		name={n('numero_interior')}
+		etiqueta="Número interior"
+		maxlength="20"
+		opcional
+	/>
+	<Campo name={n('colonia')} etiqueta="Colonia" maxlength="100" />
+	<Campo
+		name={n('municipio')}
+		etiqueta="Alcaldía o municipio"
+		maxlength="100"
+	/>
+	<Selector name={n('entidad')} etiqueta="Entidad" opciones={ENTIDADES} />
+	<Campo
+		name={n('codigo_postal')}
+		etiqueta="Código postal"
+		inputmode="numeric"
+		maxlength="5"
+	/>
+</div>

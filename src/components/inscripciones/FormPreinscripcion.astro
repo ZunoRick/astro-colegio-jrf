@@ -1,0 +1,741 @@
+---
+import Campo from '@/components/ui/Campo.astro';
+import Domicilio from './Domicilio.astro';
+import Opciones from './Opciones.astro';
+import Selector from './Selector.astro';
+import {
+	ESCOLARIDADES,
+	FUENTES,
+	GENEROS,
+	GRADOS,
+	LUGARES_NACIMIENTO,
+	PARENTESCOS,
+	SI_NO,
+} from '@/lib/preinscripcion';
+import { aviso } from '@/lib/colegio';
+
+const PASOS = [
+	{ corto: 'Alumno', titulo: 'Datos del alumno' },
+	{ corto: 'Tutor', titulo: 'Datos del padre, madre o tutor' },
+	{ corto: 'Contacto', titulo: 'Cómo te contactamos' },
+];
+---
+
+<div
+	id="preinscripcion"
+	class="rounded-3xl bg-white p-5 shadow-xl shadow-azul-oscuro/10 sm:p-8"
+>
+	<noscript>
+		<p class="mb-4 rounded-2xl bg-gris p-4">
+			Para llenar el formulario activa JavaScript, o{' '}
+			<a href="/contacto" class="font-bold text-azul underline">
+				contáctanos
+			</a>
+			.
+		</p>
+	</noscript>
+
+	<form id="pre-form" method="post" novalidate>
+		<ol class="mb-7 grid grid-cols-3 gap-2" aria-label="Avance">
+			{PASOS.map((p, i) => (
+				<li
+					data-avance={i}
+					aria-current={i === 0 ? 'step' : undefined}
+					class="avance"
+				>
+					<span class="barra block h-1.5 rounded-full bg-azul-suave" />
+					<span class="rotulo mt-2 block font-display text-xs font-semibold text-texto/60 sm:text-sm">
+						{i + 1}. {p.corto}
+					</span>
+				</li>
+			))}
+		</ol>
+
+		<p
+			id="pre-aviso"
+			role="alert"
+			class="mb-5 hidden rounded-2xl border border-error/30 bg-error/5 p-4 text-error"
+		></p>
+
+		<!-- Paso 1: alumno -->
+		<fieldset data-paso="0">
+			<legend tabindex="-1" class="titulo-paso">
+				{PASOS[0].titulo}
+			</legend>
+
+			<div class="grid gap-5">
+				<Opciones
+					name="alumno.grado"
+					etiqueta="Inscripción a primaria, grado"
+					opciones={GRADOS}
+					columnas="grid-cols-3 sm:grid-cols-6"
+					variante="salon"
+				/>
+				<Selector
+					name="alumno.ciclo_escolar"
+					etiqueta="Ciclo escolar"
+					opciones={[]}
+					vacio="Elige un ciclo"
+				/>
+			</div>
+
+			<h3 class="subtitulo">Datos personales</h3>
+			<div class="grid gap-5 sm:grid-cols-2">
+				<Campo
+					name="alumno.apellido_paterno"
+					etiqueta="Apellido paterno"
+					maxlength="100"
+				/>
+				<Campo
+					name="alumno.apellido_materno"
+					etiqueta="Apellido materno"
+					maxlength="100"
+				/>
+				<Campo
+					name="alumno.nombre"
+					etiqueta="Nombre(s)"
+					maxlength="100"
+					ancho="sm:col-span-2"
+				/>
+				<Campo
+					name="alumno.fecha_nacimiento"
+					etiqueta="Fecha de nacimiento"
+					type="date"
+				/>
+				<Campo
+					name="alumno.edad"
+					etiqueta="Edad"
+					inputmode="numeric"
+					maxlength="2"
+				/>
+				<Opciones
+					name="alumno.genero"
+					etiqueta="Género"
+					opciones={GENEROS}
+					ancho="sm:col-span-2"
+				/>
+				<Campo
+					name="alumno.curp"
+					etiqueta="CURP"
+					maxlength="18"
+					autocapitalize="characters"
+					spellcheck="false"
+					ancho="sm:col-span-2"
+				/>
+				<Selector
+					name="alumno.lugar_nacimiento"
+					etiqueta="Lugar de nacimiento"
+					opciones={LUGARES_NACIMIENTO}
+				/>
+				<Campo name="alumno.religion" etiqueta="Religión" maxlength="100" />
+				<Campo
+					name="alumno.tipo_sangre"
+					etiqueta="Tipo de sangre"
+					maxlength="20"
+				/>
+			</div>
+
+			<h3 class="subtitulo">Domicilio del alumno</h3>
+			<Domicilio de="alumno" />
+
+			<h3 class="subtitulo">Escuela anterior</h3>
+			<div class="grid gap-5">
+				<Opciones
+					name="alumno.inscrito_otra_escuela"
+					etiqueta="¿Estuvo inscrito en otra escuela?"
+					opciones={SI_NO}
+				/>
+				<div id="pre-procedencia" hidden>
+					<Campo
+						name="alumno.escuela_procedencia"
+						etiqueta="Escuela de procedencia"
+						maxlength="150"
+					/>
+				</div>
+			</div>
+		</fieldset>
+
+		<!-- Paso 2: tutor -->
+		<fieldset data-paso="1" hidden>
+			<legend tabindex="-1" class="titulo-paso">
+				{PASOS[1].titulo}
+			</legend>
+			<div class="grid gap-5 sm:grid-cols-2">
+				<Campo
+					name="tutor.apellido_paterno"
+					etiqueta="Apellido paterno"
+					maxlength="100"
+				/>
+				<Campo
+					name="tutor.apellido_materno"
+					etiqueta="Apellido materno"
+					maxlength="100"
+				/>
+				<Campo
+					name="tutor.nombre"
+					etiqueta="Nombre(s)"
+					maxlength="100"
+					ancho="sm:col-span-2"
+				/>
+				<Opciones
+					name="tutor.parentesco"
+					etiqueta="Parentesco con el alumno"
+					opciones={PARENTESCOS}
+					columnas="grid-cols-2 sm:grid-cols-4"
+					ancho="sm:col-span-2"
+				/>
+				<Campo
+					name="tutor.edad"
+					etiqueta="Edad"
+					inputmode="numeric"
+					maxlength="2"
+				/>
+				<Selector
+					name="tutor.escolaridad"
+					etiqueta="Último grado de estudios"
+					opciones={ESCOLARIDADES}
+				/>
+				<Campo
+					name="tutor.ocupacion"
+					etiqueta="Ocupación"
+					maxlength="100"
+					ancho="sm:col-span-2"
+				/>
+			</div>
+
+			<h3 class="subtitulo">Domicilio del tutor</h3>
+			<label class="mb-5 flex min-h-11 cursor-pointer items-center gap-3">
+				<input id="pre-mismo" type="checkbox" class="h-5 w-5 accent-azul" />
+				<span>Mismo domicilio que el alumno</span>
+			</label>
+			<div id="pre-domicilio-tutor">
+				<Domicilio de="tutor" />
+			</div>
+		</fieldset>
+
+		<!-- Paso 3: contacto -->
+		<fieldset data-paso="2" hidden>
+			<legend tabindex="-1" class="titulo-paso">
+				{PASOS[2].titulo}
+			</legend>
+			<div class="grid gap-5">
+				<Campo
+					name="contacto.telefono_celular"
+					etiqueta="Teléfono celular"
+					type="tel"
+					inputmode="numeric"
+					maxlength="10"
+					autocomplete="tel"
+				/>
+				<Campo
+					name="contacto.telefono_fijo"
+					etiqueta="Teléfono fijo"
+					type="tel"
+					inputmode="numeric"
+					maxlength="10"
+					opcional
+				/>
+				<Campo
+					name="contacto.telefono_oficina"
+					etiqueta="Teléfono de oficina"
+					type="tel"
+					inputmode="numeric"
+					maxlength="10"
+					opcional
+				/>
+				<Campo
+					name="contacto.email"
+					etiqueta="Correo electrónico"
+					type="email"
+					inputmode="email"
+					maxlength="255"
+					autocomplete="email"
+				/>
+				<Selector
+					name="fuente"
+					etiqueta="¿Cómo se enteró de nosotros?"
+					opciones={FUENTES}
+					vacio="Elige una opción"
+					opcional
+				/>
+				<div data-campo="acepta_aviso" class="border-t border-azul/10 pt-5">
+					<label class="flex cursor-pointer items-start gap-3">
+						<input
+							type="checkbox"
+							name="acepta_aviso"
+							value="si"
+							required
+							class="mt-1 h-5 w-5 shrink-0 accent-azul"
+						/>
+						<span class="leading-relaxed">
+							Soy padre, madre o tutor legal del alumno. He leído el{' '}
+							<a
+								href={aviso.href}
+								aria-haspopup="dialog"
+								class="font-bold text-azul underline underline-offset-2"
+							>
+								aviso de privacidad
+							</a>{' '}
+							y doy mi consentimiento expreso para el tratamiento de los datos,
+							incluidos los datos sensibles (religión y tipo de sangre).
+						</span>
+					</label>
+				</div>
+			</div>
+		</fieldset>
+
+		<!-- Anti-spam: invisible para personas; debe llegar vacío. -->
+		<div class="absolute -left-[9999px]" aria-hidden="true">
+			<label for="sitio_web">Sitio web</label>
+			<input
+				id="sitio_web"
+				name="sitio_web"
+				type="text"
+				tabindex="-1"
+				autocomplete="off"
+			/>
+		</div>
+
+		<div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+			<button
+				id="pre-atras"
+				type="button"
+				hidden
+				class="boton border-2 border-azul/20 text-azul hover:border-azul"
+			>
+				Atrás
+			</button>
+			<button
+				id="pre-siguiente"
+				type="submit"
+				disabled
+				class="boton bg-dorado text-texto shadow-lg shadow-dorado/30 hover:bg-dorado-oscuro sm:ml-auto"
+			>
+				Continuar
+			</button>
+		</div>
+	</form>
+
+	<div id="pre-exito" hidden>
+		<h2 tabindex="-1" class="font-display text-2xl font-extrabold text-azul">
+			Recibimos tu preinscripción
+		</h2>
+		<div class="mt-5 rounded-2xl border-2 border-dashed border-dorado bg-dorado-claro/20 p-5">
+			<p class="text-sm text-texto/70">Folio</p>
+			<p
+				id="pre-folio"
+				class="font-display text-3xl font-extrabold tabular-nums text-azul-oscuro [overflow-wrap:anywhere]"
+			></p>
+		</div>
+		<p id="pre-mensaje" class="mt-5 text-lg leading-relaxed text-texto/80"></p>
+		<div class="mt-6 flex flex-col gap-3 sm:flex-row">
+			<button
+				id="pre-pdf"
+				type="button"
+				hidden
+				class="boton bg-dorado text-texto shadow-lg shadow-dorado/30 hover:bg-dorado-oscuro"
+			>
+				Descargar PDF
+			</button>
+			<button
+				id="pre-correo"
+				type="button"
+				hidden
+				class="boton border-2 border-azul/20 text-azul hover:border-azul"
+			>
+				Enviar PDF a mi correo
+			</button>
+		</div>
+		<p id="pre-correo-estado" role="status" class="mt-3 text-texto/80"></p>
+	</div>
+</div>
+
+<style is:global>
+	@reference '../../styles/global.css';
+
+	/* Global bajo el id: los estilos alcanzan a Campo, Selector y Opciones. */
+	#preinscripcion {
+		.opcion {
+			@apply flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-azul/30 px-2 text-center text-azul transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97];
+		}
+		/* El grado se elige como una puerta de salón: arco arriba. */
+		.salon {
+			@apply min-h-16 rounded-t-3xl;
+		}
+		.opcion:has(input:checked) {
+			@apply border-azul bg-azul text-white;
+		}
+		.opcion:has(input:focus-visible) {
+			@apply outline-3 outline-offset-2 outline-azul-claro;
+		}
+		[data-campo][aria-invalid='true'] .opcion:not(:has(input:checked)) {
+			@apply border-error;
+		}
+		.avance[aria-current='step'] .barra,
+		.avance[data-hecho] .barra {
+			@apply bg-dorado;
+		}
+		.avance[aria-current='step'] .rotulo {
+			@apply text-azul;
+		}
+		.titulo-paso {
+			@apply mb-5 scroll-mt-28 font-display text-xl font-extrabold text-azul;
+		}
+		.subtitulo {
+			@apply mb-4 mt-8 border-t border-azul/10 pt-6 font-display text-base font-bold text-azul-oscuro;
+		}
+		select.control {
+			@apply appearance-none pr-11;
+		}
+	}
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import { api, ApiError } from '@/lib/api';
+	import { limpiarTelefono } from '@/lib/telefono';
+	import {
+		ciclosEscolares,
+		edadDe,
+		limitesNacimiento,
+		REGLAS,
+	} from '@/lib/preinscripcion';
+	import type {
+		PreinscripcionInput,
+		PreinscripcionResultado,
+	} from '@/lib/types';
+
+	const $ = <T extends HTMLElement>(id: string) =>
+		document.getElementById(id) as T;
+	const form = $<HTMLFormElement>('pre-form');
+	const aviso = $('pre-aviso');
+	const atras = $<HTMLButtonElement>('pre-atras');
+	const siguiente = $<HTMLButtonElement>('pre-siguiente');
+	const pasos = [...form.querySelectorAll<HTMLFieldSetElement>('[data-paso]')];
+	const avance = [...form.querySelectorAll<HTMLElement>('[data-avance]')];
+
+	let actual = 0;
+	let enviando = false;
+
+	/* ---------- Opciones que dependen de la fecha de hoy (nunca fijadas en build) ---------- */
+
+	const ciclo = $<HTMLSelectElement>('alumno.ciclo_escolar');
+	ciclo.append(...ciclosEscolares().map((c) => new Option(c, c)));
+	Object.assign(
+		$<HTMLInputElement>('alumno.fecha_nacimiento'),
+		limitesNacimiento(),
+	);
+
+	/* ---------- Valores y errores ---------- */
+
+	const valor = (nombre: string) =>
+		String(new FormData(form).get(nombre) ?? '').trim();
+	const caja = (nombre: string) =>
+		form.querySelector<HTMLElement>(`[data-campo="${nombre}"]`);
+	const controles = (nombre: string) => [
+		...form.querySelectorAll<HTMLInputElement>(`[name="${nombre}"]`),
+	];
+
+	function marcar(nombre: string, motivo: string) {
+		const c = caja(nombre);
+		if (!c) return;
+		const id = `${nombre}-error`;
+		let p = document.getElementById(id);
+		if (motivo) {
+			if (!p) {
+				p = document.createElement('p');
+				p.id = id;
+				p.className = 'mt-1.5 text-sm text-error';
+				c.append(p);
+			}
+			p.textContent = motivo;
+		} else p?.remove();
+
+		c.setAttribute('aria-invalid', String(Boolean(motivo)));
+		for (const control of controles(nombre)) {
+			control.setAttribute('aria-invalid', String(Boolean(motivo)));
+			if (motivo) control.setAttribute('aria-describedby', id);
+			else control.removeAttribute('aria-describedby');
+		}
+	}
+
+	const camposDe = (paso: number) =>
+		[...pasos[paso].querySelectorAll<HTMLElement>('[data-campo]')].map(
+			(c) => c.dataset.campo!,
+		);
+
+	/** CURP ya registrada en un ciclo (422): no se vuelve a enviar tal cual. */
+	const curpRechazada = new Map<string, string>();
+	const claveCurp = () =>
+		`${valor('alumno.curp')}|${valor('alumno.ciclo_escolar')}`;
+
+	/** Valida un paso, marca sus errores y devuelve los campos que fallan. */
+	function validar(paso: number): string[] {
+		return camposDe(paso).filter((nombre) => {
+			const motivo =
+				(nombre === 'alumno.curp' && curpRechazada.get(claveCurp())) ||
+				REGLAS[nombre](valor(nombre), valor, new Date());
+			marcar(nombre, motivo);
+			return motivo;
+		});
+	}
+
+	function avisar(texto: string) {
+		aviso.textContent = texto;
+		aviso.classList.toggle('hidden', !texto);
+	}
+
+	/* ---------- Pasos ---------- */
+
+	// Opacity y no autoAlpha: visibility:hidden impediría mover el foco al paso que entra.
+	function entrar(elemento: HTMLElement, desde: number) {
+		gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+			gsap.fromTo(
+				elemento,
+				{ opacity: 0, x: desde },
+				{
+					opacity: 1,
+					x: 0,
+					duration: 0.22,
+					ease: 'power2.out',
+					clearProps: 'all',
+				},
+			);
+		});
+	}
+
+	function ir(paso: number, foco?: HTMLElement | null) {
+		const desde = paso > actual ? 16 : -16;
+		const cambia = paso !== actual;
+		actual = paso;
+		pasos.forEach((p, i) => (p.hidden = i !== paso));
+		avance.forEach((a, i) => {
+			if (i === paso) a.setAttribute('aria-current', 'step');
+			else a.removeAttribute('aria-current');
+			a.toggleAttribute('data-hecho', i < paso);
+		});
+		atras.hidden = paso === 0;
+		siguiente.textContent =
+			paso === pasos.length - 1 ? 'Enviar preinscripción' : 'Continuar';
+		if (cambia) entrar(pasos[paso], desde);
+		(foco ?? pasos[paso].querySelector('legend'))?.focus();
+	}
+
+	const primerControl = (nombre: string) => controles(nombre)[0];
+
+	atras.addEventListener('click', () => {
+		avisar('');
+		ir(actual - 1);
+	});
+
+	// Al corregir un campo se limpia su error.
+	form.addEventListener('input', (e) => {
+		const campo = e.target as HTMLInputElement;
+		if (campo.name === 'alumno.curp') campo.value = campo.value.toUpperCase();
+		if (campo.type === 'tel') campo.value = limpiarTelefono(campo.value);
+		if (document.getElementById(`${campo.name}-error`)) marcar(campo.name, '');
+	});
+
+	/* ---------- Campos que dependen de otros ---------- */
+
+	const mismo = $<HTMLInputElement>('pre-mismo');
+	const procedencia = $('pre-procedencia');
+
+	/** Copia el domicilio del alumno al del tutor (se envía igual). */
+	function copiarDomicilio() {
+		if (!mismo.checked) return;
+		for (const origen of form.querySelectorAll<HTMLInputElement>(
+			'[name^="alumno.domicilio."]',
+		)) {
+			const nombre = origen.name.replace('alumno.', 'tutor.');
+			controles(nombre)[0].value = origen.value;
+			marcar(nombre, '');
+		}
+	}
+
+	function mostrarDomicilioTutor() {
+		$('pre-domicilio-tutor').hidden = mismo.checked;
+	}
+
+	mismo.addEventListener('change', () => {
+		copiarDomicilio();
+		mostrarDomicilioTutor();
+	});
+
+	form.addEventListener('change', (e) => {
+		const campo = e.target as HTMLInputElement;
+		if (campo.name === 'alumno.inscrito_otra_escuela')
+			procedencia.hidden = campo.value !== 'si';
+		if (campo.name === 'alumno.fecha_nacimiento' && campo.value) {
+			const edad = edadDe(campo.value);
+			if (edad < 0 || edad > 18) return;
+			controles('alumno.edad')[0].value = String(edad);
+			marcar('alumno.edad', '');
+		}
+	});
+
+	/* ---------- Envío ---------- */
+
+	let pdfUrl = '';
+	let pdfNombre = '';
+
+	/** Descarga sin navegar; el PDF vive solo en memoria (datos de un menor). */
+	function descargar() {
+		const enlace = document.createElement('a');
+		enlace.href = pdfUrl;
+		enlace.download = pdfNombre;
+		enlace.click();
+	}
+
+	function prepararPdf(pdf: PreinscripcionResultado['pdf']): boolean {
+		if (!pdf) return false;
+		try {
+			const bytes = Uint8Array.from(atob(pdf.contenido_base64), (c) =>
+				c.charCodeAt(0),
+			);
+			pdfUrl = URL.createObjectURL(
+				new Blob([bytes], { type: 'application/pdf' }),
+			);
+			pdfNombre = pdf.nombre;
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	function exito({ folio, pdf, correo_url }: PreinscripcionResultado) {
+		const email = valor('contacto.email');
+		const hayPdf = prepararPdf(pdf);
+
+		form.hidden = true;
+		$('pre-exito').hidden = false;
+		$('pre-folio').textContent = folio;
+		$('pre-mensaje').textContent = hayPdf
+			? 'Tu comprobante en PDF se descargó. Guárdalo; también puedes enviarlo a tu correo.'
+			: 'Tu registro quedó guardado, pero no pudimos preparar la descarga del PDF. No necesitas enviarlo de nuevo; puedes pedirlo a tu correo.';
+		entrar($('pre-exito'), 16);
+		$('pre-exito').scrollIntoView({ block: 'nearest' });
+		$('pre-exito').querySelector('h2')?.focus();
+
+		if (hayPdf) {
+			$('pre-pdf').hidden = false;
+			$('pre-pdf').addEventListener('click', descargar);
+			descargar();
+		}
+		if (correo_url && /^https?:\/\//i.test(correo_url))
+			prepararCorreo(correo_url, email);
+	}
+
+	function prepararCorreo(url: string, email: string) {
+		const boton = $<HTMLButtonElement>('pre-correo');
+		const estado = $('pre-correo-estado');
+		boton.hidden = false;
+		boton.addEventListener('click', async () => {
+			boton.disabled = true;
+			boton.textContent = 'Enviando…';
+			estado.textContent = '';
+			try {
+				await api.enviarPdfPorCorreo(url, AbortSignal.timeout(60_000));
+				estado.textContent = `Enviado a ${email}`;
+				boton.hidden = true;
+			} catch (error) {
+				estado.textContent =
+					(error instanceof ApiError && error.mensaje) ||
+					'No pudimos enviar el correo. Inténtalo más tarde.';
+				boton.disabled = false;
+				boton.textContent = 'Enviar PDF a mi correo';
+			}
+		});
+	}
+
+	function fallo(error: unknown) {
+		const { status, errores } =
+			error instanceof ApiError ? error : new ApiError(0);
+		if (status === 429)
+			return avisar(
+				'Demasiados intentos. Espera un minuto e inténtalo de nuevo.',
+			);
+
+		if (status === 422) {
+			const conocidos = Object.keys(errores).filter((n) => caja(n));
+			if (conocidos.some((n) => n.startsWith('tutor.domicilio.'))) {
+				mismo.checked = false;
+				mostrarDomicilioTutor();
+			}
+			if (conocidos.includes('alumno.escuela_procedencia'))
+				procedencia.hidden = false;
+			conocidos.forEach((n) => marcar(n, errores[n][0]));
+			// El formato ya se validó aquí: un 422 en la CURP es que ya está registrada en ese ciclo.
+			if (errores['alumno.curp'])
+				curpRechazada.set(claveCurp(), errores['alumno.curp'][0]);
+			const primero = pasos.findIndex((_, i) =>
+				camposDe(i).some((n) => conocidos.includes(n)),
+			);
+			if (primero >= 0) {
+				avisar('Revisa los datos marcados.');
+				const campo = camposDe(primero).find((n) => conocidos.includes(n))!;
+				return ir(primero, primerControl(campo));
+			}
+		}
+		avisar(
+			'No pudimos enviar la preinscripción. Tus datos siguen aquí; inténtalo de nuevo en unos minutos.',
+		);
+	}
+
+	/** Arma el cuerpo anidado a partir de los `name` con punto de cada campo. */
+	function cuerpo(): PreinscripcionInput {
+		// `any`: el árbol se arma dinámicamente; la forma final la fija PreinscripcionInput.
+		const datos: Record<string, any> = { sitio_web: valor('sitio_web') };
+		for (const nombre of Object.keys(REGLAS)) {
+			const partes = nombre.split('.');
+			const hoja = partes.pop()!;
+			partes.reduce((nodo, parte) => (nodo[parte] ??= {}), datos)[hoja] =
+				valor(nombre);
+		}
+		const { alumno, tutor } = datos;
+		alumno.grado = Number(alumno.grado);
+		alumno.edad = Number(alumno.edad);
+		tutor.edad = Number(tutor.edad);
+		alumno.inscrito_otra_escuela = alumno.inscrito_otra_escuela === 'si';
+		if (!alumno.inscrito_otra_escuela) alumno.escuela_procedencia = '';
+		if (!datos.fuente) delete datos.fuente;
+		datos.acepta_aviso = datos.acepta_aviso === 'si';
+		return datos as PreinscripcionInput;
+	}
+
+	async function enviar() {
+		enviando = true;
+		siguiente.disabled = atras.disabled = true;
+		siguiente.textContent = 'Enviando…';
+		form.setAttribute('aria-busy', 'true');
+		try {
+			exito(
+				await api.enviarPreinscripcion(cuerpo(), AbortSignal.timeout(60_000)),
+			);
+		} catch (error) {
+			siguiente.disabled = atras.disabled = false;
+			siguiente.textContent = 'Enviar preinscripción';
+			fallo(error);
+		} finally {
+			enviando = false;
+			form.removeAttribute('aria-busy');
+		}
+	}
+
+	form.addEventListener('submit', (e) => {
+		e.preventDefault();
+		if (enviando) return;
+		avisar('');
+		copiarDomicilio();
+		const malos = validar(actual);
+		if (malos.length) return primerControl(malos[0]).focus();
+		if (actual < pasos.length - 1) return ir(actual + 1);
+		// Una fecha o ciclo pudo caducar desde que se validó el paso (pestaña abierta días).
+		const pendiente = pasos.findIndex((_, i) => validar(i).length > 0);
+		if (pendiente >= 0)
+			return ir(pendiente, primerControl(validar(pendiente)[0]));
+		void enviar();
+	});
+
+	siguiente.disabled = false;
+</script>

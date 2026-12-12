@@ -1,0 +1,33 @@
+---
+/** Grupo de radios dibujados como tarjetas. */
+interface Props {
+	name: string;
+	etiqueta: string;
+	opciones: { valor: string; etiqueta: string }[];
+	columnas?: string;
+	ancho?: string;
+	/** Clases extra de cada opción. */
+	variante?: string;
+}
+
+const {
+	name,
+	etiqueta,
+	opciones,
+	columnas = 'grid-cols-2',
+	ancho,
+	variante,
+} = Astro.props;
+---
+
+<fieldset data-campo={name} class={ancho}>
+	<legend class="rotulo-campo">{etiqueta}</legend>
+	<div class:list={['grid gap-2', columnas]}>
+		{opciones.map((o) => (
+			<label class:list={['opcion', variante]}>
+				<input type="radio" name={name} value={o.valor} class="sr-only" />
+				<span class="font-display font-bold">{o.etiqueta}</span>
+			</label>
+		))}
+	</div>
+</fieldset>

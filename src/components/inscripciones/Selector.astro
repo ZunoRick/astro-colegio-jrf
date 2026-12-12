@@ -1,0 +1,41 @@
+---
+import Icono from '@/components/ui/icons/Icono.astro';
+
+interface Props {
+	name: string;
+	etiqueta: string;
+	opciones: (string | { valor: string; etiqueta: string })[];
+	vacio?: string;
+	opcional?: boolean;
+}
+
+const {
+	name,
+	etiqueta,
+	opciones,
+	vacio = 'Elige una opción',
+	opcional = false,
+} = Astro.props;
+---
+
+<div data-campo={name}>
+	<label for={name} class="rotulo-campo">
+		{etiqueta}
+		{opcional && <span class="font-normal text-texto/60"> (opcional)</span>}
+	</label>
+	<div class="relative">
+		<select id={name} name={name} required={!opcional} class="control">
+			<option value="">{vacio}</option>
+			{opciones.map((o) => (
+				<option value={typeof o === 'string' ? o : o.valor}>
+					{typeof o === 'string' ? o : o.etiqueta}
+				</option>
+			))}
+		</select>
+		<Icono
+			nombre="chevron"
+			grosor={2.5}
+			class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-azul"
+		/>
+	</div>
+</div>
