@@ -46,6 +46,17 @@ export interface ContactoData {
 	redes: Redes;
 }
 
+/** GET /api/contenido/whatsapp. */
+export interface WhatsappData {
+	/** "" si el panel no tiene número capturado. */
+	whatsapp: string;
+}
+
+export interface MarcaData {
+	/** URL de Cloudinary; "" si el panel no tiene imagen cargada. */
+	url: string;
+}
+
 export interface MediaItem {
 	id: number;
 	url: string;
@@ -122,16 +133,22 @@ export interface Historia {
 export interface Testimonio {
 	id: number;
 	nombre: string;
-	/** 1 a 5. */
-	calificacion: number;
-	opinion: string;
+	comentario: string;
+	/** 0 a 5. */
+	puntuacion: number;
+	/** Y-m-d; puede ser null. */
+	fecha: string | null;
 }
 
+/** Payload del POST /api/testimonios (queda pendiente de aprobación). */
 export interface NuevoTestimonio {
 	nombre: string;
-	correo: string;
-	calificacion: number;
-	opinion: string;
+	email: string;
+	comentario: string;
+	/** Entero 0 a 5. */
+	puntuacion: number;
+	/** Honeypot: debe ir vacío; con valor la API responde 422. */
+	sitio_web?: string;
 }
 
 export type Parentesco = 'madre' | 'padre' | 'tutor_legal' | 'otro';
@@ -220,6 +237,45 @@ export interface InicioData {
 	valores?: Valores;
 	historia?: Historia;
 	galeria_colegio?: MediaItem[];
+}
+
+/** GET /api/contenido/nosotros. Los textos sin capturar llegan como "". */
+export interface NosotrosData {
+	historia: string;
+	mision: string;
+	vision: string;
+	/** Sin imagen: `id` null y `url` "". */
+	equipo: { id: number | null; url: string; descripcion: string };
+	personal_administrativo: Integrante[];
+}
+
+export interface Integrante {
+	id: number;
+	url: string;
+	nombre: string;
+	puesto: string;
+}
+
+/** GET /api/contenido/instalaciones. */
+export interface InstalacionesData {
+	galeria_instalaciones: MediaItem[];
+}
+
+/** Cartel de un servicio (16:9, con texto dentro). Sin imagen o sin texto llegan como "". */
+export interface Servicio {
+	id: number | null;
+	url: string;
+	titulo: string;
+	descripcion: string;
+}
+
+/** GET /api/contenido/servicios. */
+export interface ServiciosData {
+	intro: Servicio;
+	clases: Servicio[];
+	afterschool: Servicio[];
+	/** El comedor no trae título. */
+	comedor: Omit<Servicio, 'titulo'>;
 }
 
 /** Cuerpo de POST /api/contacto (confirmado). Solo llega al correo del colegio; no se guarda. */

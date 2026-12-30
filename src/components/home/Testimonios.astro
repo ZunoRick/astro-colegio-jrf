@@ -4,9 +4,9 @@ import Icono from '@/components/ui/icons/Icono.astro';
 const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 ---
 
-<section id="testimonios" class="relative overflow-x-clip bg-azul-oscuro" aria-labelledby="testimonios-titulo" hidden>
-	<div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col justify-center px-6 py-20">
-		<div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+<section id="testimonios" class="relative overflow-x-clip bg-azul-oscuro" aria-labelledby="testimonios-titulo">
+	<div class="mx-auto flex w-full max-w-7xl flex-col px-6 py-14 lg:py-16">
+		<div class="mb-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
 			<div id="test-cabecera" class="max-w-2xl">
 				<p class="mb-5 font-display text-sm font-semibold uppercase tracking-[0.2em] text-dorado">Lo que dicen las familias</p>
 				<h2 id="testimonios-titulo" class="font-display text-3xl font-extrabold leading-tight text-white [text-wrap:balance] lg:text-4xl">
@@ -43,6 +43,13 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 			class="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-5 overflow-x-auto scroll-smooth px-6 pb-4 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-dorado motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
 		>
 		</div>
+		<div id="test-vacio" hidden class="rounded-2xl border border-white/15 bg-white/5 px-8 py-10 text-center">
+			<p class="font-display text-xl font-bold text-white">Aún no hay opiniones publicadas</p>
+			<p class="mx-auto mt-2 max-w-md text-base text-white/70">Sé la primera familia en contarnos su experiencia en el colegio.</p>
+		</div>
+		<p id="test-error" hidden role="status" class="rounded-2xl border border-white/15 bg-white/5 px-8 py-10 text-center text-base text-white/80">
+			No pudimos cargar las opiniones por ahora. Inténtalo más tarde.
+		</p>
 	</div>
 </section>
 
@@ -50,9 +57,9 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 <dialog
 	id="test-modal"
 	aria-labelledby="test-modal-titulo"
-	class="m-auto w-[min(92vw,30rem)] overflow-visible rounded-3xl bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+	class="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(92vw,30rem)] overflow-visible rounded-3xl bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
 >
-	<form id="test-form" class="relative rounded-3xl bg-white p-6 shadow-2xl sm:p-8" novalidate>
+	<form id="test-form" class="relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white p-6 shadow-2xl sm:p-8" novalidate>
 		<button
 			id="test-cerrar"
 			type="button"
@@ -64,6 +71,12 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 
 		<h2 id="test-modal-titulo" class="mb-1 pr-10 font-display text-2xl font-extrabold text-azul">Comparte tu opinión</h2>
 		<p class="mb-6 text-sm text-texto/60">Cuéntanos tu experiencia en el colegio.</p>
+
+		<!-- Honeypot: invisible para personas; los bots lo llenan y la API rechaza el envío. -->
+		<div aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+			<label for="tf-sitio">Sitio web</label>
+			<input id="tf-sitio" name="sitio_web" type="text" tabindex="-1" autocomplete="off" />
+		</div>
 
 		<div class="space-y-5">
 			<div>
@@ -118,6 +131,10 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 </dialog>
 
 <style>
+	/* Con el modal abierto, la página de fondo no scrollea. */
+	:global(html:has(#test-modal[open])) {
+		overflow: hidden;
+	}
 	/* Estrellas: las del valor elegido y las anteriores se rellenan (DOM en orden inverso). */
 	.estrellas input:checked ~ label svg,
 	.estrellas label:hover svg,
@@ -139,12 +156,13 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 
 <script>
 	import gsap from 'gsap';
-	import { api } from '@/lib/api';
+	import { api, ApiError } from '@/lib/api';
 	import { el, estrellas, limpio } from '@/lib/dom';
 	import { mostrarToast } from '@/lib/toast';
 	import type { Testimonio } from '@/lib/types';
 
-	const seccion = document.getElementById('testimonios');
+	const vacio = document.getElementById('test-vacio');
+	const errorEl = document.getElementById('test-error');
 	const track = document.getElementById('test-track');
 	const prev = document.getElementById('test-prev') as HTMLButtonElement | null;
 	const next = document.getElementById('test-next') as HTMLButtonElement | null;
@@ -183,21 +201,21 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 	});
 
 	function pintar(lista: Testimonio[]) {
-		if (!track || !seccion) return;
+		if (!track) return;
 		track.replaceChildren(
 			...lista.map((t, i) => {
 				const card = el(
 					'article',
-					'test-card flex w-[85%] shrink-0 snap-start flex-col rounded-2xl border border-azul/5 bg-white p-9 shadow-sm sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]',
+					'test-card flex w-[85%] shrink-0 snap-start flex-col rounded-2xl border border-azul/5 bg-white p-7 shadow-sm sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]',
 				);
 				card.setAttribute('aria-roledescription', 'diapositiva');
 				card.setAttribute('aria-label', `${i + 1} de ${lista.length}`);
-				card.append(estrellas(t.calificacion));
-				const cita = el('blockquote', 'mt-5 flex-1 text-xl leading-relaxed text-texto [text-wrap:pretty]');
-				cita.textContent = `“${limpio(t.opinion)}”`;
+				card.append(estrellas(t.puntuacion));
+				const cita = el('blockquote', 'mt-4 flex-1 text-lg leading-relaxed text-texto [text-wrap:pretty]');
+				cita.textContent = `“${limpio(t.comentario)}”`;
 				card.append(cita);
 
-				const pie = el('div', 'mt-8 flex items-center gap-3');
+				const pie = el('div', 'mt-6 flex items-center gap-3');
 				const inicial = el('span', 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-azul font-display text-base font-bold text-white', limpio(t.nombre).charAt(0).toUpperCase());
 				inicial.setAttribute('aria-hidden', 'true');
 				pie.append(inicial, el('p', 'font-display text-sm font-bold text-azul', limpio(t.nombre)));
@@ -205,8 +223,14 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 				return card;
 			}),
 		);
-		seccion.removeAttribute('hidden');
 		actualizarFlechas();
+	}
+
+	/** Estado vacío/error: oculta carrusel y flechas, muestra el mensaje. */
+	function mostrarEstado(que: 'vacio' | 'error') {
+		track?.setAttribute('hidden', '');
+		prev?.parentElement?.classList.add('hidden');
+		(que === 'vacio' ? vacio : errorEl)?.removeAttribute('hidden');
 	}
 
 	/* ---------- Modal + formulario ---------- */
@@ -274,16 +298,29 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 		try {
 			await api.enviarTestimonio({
 				nombre: String(f.get('nombre')).trim(),
-				correo: String(f.get('correo')).trim(),
-				calificacion: Number(f.get('calificacion')),
-				opinion: String(f.get('opinion')).trim(),
+				email: String(f.get('correo')).trim(),
+				comentario: String(f.get('opinion')).trim(),
+				puntuacion: Number(f.get('calificacion')),
+				sitio_web: String(f.get('sitio_web') ?? ''),
 			});
 			modal?.close();
 			form.reset();
 			if (contador) contador.textContent = '0 / 600';
 			mostrarToast('¡Gracias por tu opinión! La revisaremos antes de publicarla.');
-		} catch {
-			mostrarToast('No pudimos enviar tu opinión. Inténtalo de nuevo.', { tipo: 'error' });
+		} catch (err) {
+			if (err instanceof ApiError && err.status === 422) {
+				// Llaves de la API → campos del formulario.
+				const mapa: Record<string, string> = { nombre: 'nombre', email: 'correo', comentario: 'opinion', puntuacion: 'calificacion' };
+				for (const [k, msgs] of Object.entries(err.errores)) {
+					const campoForm = mapa[k];
+					if (!campoForm) continue;
+					marcar(campoForm, true);
+					const m = mensaje(campoForm);
+					if (m && msgs[0]) m.textContent = msgs[0];
+				}
+			}
+			const texto = err instanceof ApiError && (err.status === 422 || err.status === 429) && err.mensaje ? err.mensaje : 'No pudimos enviar tu opinión. Inténtalo de nuevo.';
+			mostrarToast(texto, { tipo: 'error' });
 		} finally {
 			enviar.disabled = false;
 			enviar.textContent = 'Enviar opinión';
@@ -295,8 +332,9 @@ const NOMBRES = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Excelente'];
 	api
 		.getTestimonios()
 		.then((lista) => {
-			const validos = lista.filter((t) => t.opinion && t.nombre);
+			const validos = lista.filter((t) => t.comentario && t.nombre);
 			if (validos.length) pintar(validos);
+			else mostrarEstado('vacio');
 		})
-		.catch(() => {});
+		.catch(() => mostrarEstado('error'));
 </script>

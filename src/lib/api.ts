@@ -3,10 +3,15 @@ import type {
 	ContactoData,
 	ContactoInput,
 	InicioData,
+	InstalacionesData,
+	MarcaData,
+	NosotrosData,
 	NuevoTestimonio,
 	PreinscripcionInput,
 	PreinscripcionResultado,
+	ServiciosData,
 	Testimonio,
+	WhatsappData,
 } from './types';
 
 const BASE = (import.meta.env.PUBLIC_API_URL ?? '').replace(/\/+$/, '');
@@ -82,7 +87,16 @@ function once<T>(path: string): Promise<T> {
 /** Cliente único de la API de Laravel: un método tipado por endpoint. */
 export const api = {
 	getContacto: () => once<ContactoData>('/api/contenido/contacto'),
+	getWhatsapp: () => once<WhatsappData>('/api/contenido/whatsapp'),
+	getLogo: () => once<MarcaData>('/api/contenido/logo'),
+	getEscudo: () => once<MarcaData>('/api/contenido/escudo'),
 	getInicio: () => once<InicioData>('/api/contenido/inicio'),
+	/** Ambos responden 404 mientras no exista el contenido de Nosotros en el panel. */
+	getNosotros: () => once<NosotrosData>('/api/contenido/nosotros'),
+	getInstalaciones: () =>
+		once<InstalacionesData>('/api/contenido/instalaciones'),
+
+	getServicios: () => once<ServiciosData>('/api/contenido/servicios'),
 
 	/** Guarda la preinscripción; el PDF lo genera el backend. */
 	enviarPreinscripcion: async (
@@ -107,21 +121,13 @@ export const api = {
 	enviarPdfPorCorreo: (url: string, signal?: AbortSignal) =>
 		post<void>(url, undefined, signal),
 
-	/**
-	 * TODO(backend): endpoint de testimonios aún no existe (forma y ruta sin confirmar).
-	 * Mientras tanto, datos de ejemplo SOLO en desarrollo; en producción devuelve []
-	 * y la sección se oculta. Al conectar: reemplazar por getJson<Testimonio[]>(...).
-	 */
-	getTestimonios: async (): Promise<Testimonio[]> => {
-		if (!import.meta.env.DEV) return [];
-		return (await import('./mocks')).TESTIMONIOS_EJEMPLO;
-	},
+	/** Solo aprobados, del más reciente al más antiguo; puede ser []. El correo nunca viene. */
+	getTestimonios: (signal?: AbortSignal) =>
+		getJson<Testimonio[]>('/api/testimonios', signal),
 
-	/**
-	 * TODO(backend): POST de testimonio sin contrato todavía. Happy path simulado:
-	 * resuelve siempre. Al conectar: POST JSON y propagar el error de validación.
-	 */
-	enviarTestimonio: async (_datos: NuevoTestimonio): Promise<void> => {
-		await new Promise((r) => setTimeout(r, 700));
+	/** Queda PENDIENTE de aprobación. 201 · 422 `errors` (nombre, email, comentario, puntuacion) · 429 (5/min por IP). */
+	enviarTestimonio: async (datos: NuevoTestimonio, signal?: AbortSignal) => {
+		if (!BASE) throw new ApiError(0);
+		return post<null>(`${BASE}/api/testimonios`, datos, signal);
 	},
 };
