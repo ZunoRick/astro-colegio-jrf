@@ -93,6 +93,7 @@ import { colegio } from '@/lib/colegio';
 </script>
 
 <script>
+	import { enlaceWhatsapp } from '@/lib/telefono';
 	import { api } from '@/lib/api';
 	import { crearIcono, type NombreIcono } from '@/components/ui/icons/iconos';
 	import { el, limpio } from '@/lib/dom';
@@ -213,7 +214,7 @@ import { colegio } from '@/lib/colegio';
 		if (d.whatsapp) {
 			out.push(
 				tarjeta('whatsapp', 'WhatsApp', [
-					enlace(d.whatsapp, `https://wa.me/${soloDigitos(d.whatsapp)}`, true),
+					enlace(d.whatsapp, enlaceWhatsapp(d.whatsapp), true),
 				]),
 			);
 		}

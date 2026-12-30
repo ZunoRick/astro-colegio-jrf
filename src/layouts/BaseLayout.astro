@@ -2,6 +2,7 @@
 import '@/styles/global.css';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
+import BotonWhatsapp from '@/components/layout/BotonWhatsapp.astro';
 
 interface Props {
 	title?: string;
@@ -44,12 +45,13 @@ const {
 			<slot />
 		</main>
 		<Footer />
+		<BotonWhatsapp />
 		<!-- Avisos (toast): popover para quedar por encima de cualquier <dialog> abierto. Ver lib/toast.ts -->
 		<div
 			id="toaster"
 			popover="manual"
 			aria-label="Notificaciones"
-			class="pointer-events-none inset-auto bottom-4 left-4 right-4 m-0 flex w-auto flex-col gap-3 overflow-visible border-0 bg-transparent p-0 sm:left-auto sm:right-6 sm:w-[24rem]"
+			class="pointer-events-none inset-auto bottom-24 left-4 right-4 m-0 flex w-auto flex-col gap-3 overflow-visible border-0 bg-transparent p-0 sm:left-auto sm:right-6 sm:w-[24rem]"
 		>
 		</div>
 	</body>
