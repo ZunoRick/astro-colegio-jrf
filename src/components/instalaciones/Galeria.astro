@@ -1,0 +1,129 @@
+---
+// h1 estático + galeria_instalaciones desde /api/contenido/instalaciones, con visor PhotoSwipe.
+---
+
+<section class="flex-1 bg-azul" aria-labelledby="instalaciones-titulo">
+	<div class="mx-auto w-full max-w-7xl px-6 py-16 lg:py-24">
+		<div class="mb-10 max-w-2xl">
+			<h1
+				data-entrada
+				id="instalaciones-titulo"
+				class="mb-4 font-display text-4xl font-extrabold leading-tight tracking-tight text-white [text-wrap:balance] lg:text-5xl"
+			>
+				Nuestras instalaciones
+			</h1>
+			<p data-entrada class="text-lg leading-relaxed text-white/80">
+				Los espacios donde nuestros alumnos aprenden y conviven.
+			</p>
+		</div>
+
+		<ul id="instalaciones-lista" class="flex flex-wrap justify-center gap-x-4 gap-y-8" aria-busy="true">
+			{
+				[0, 1, 2, 3, 4, 5].map(() => (
+					<li class="aspect-[4/3] w-full animate-pulse rounded-2xl bg-white/10 sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]" aria-hidden="true" />
+				))
+			}
+		</ul>
+		<p id="instalaciones-aviso" class="max-w-xl text-lg leading-relaxed text-white" role="status" hidden></p>
+	</div>
+</section>
+
+<script>
+	import PhotoSwipeLightbox from 'photoswipe/lightbox';
+	import 'photoswipe/style.css';
+	import '@/styles/photoswipe.css';
+	import { api } from '@/lib/api';
+	import { el, limpio } from '@/lib/dom';
+	import { entradaPortada } from '@/lib/entrada';
+	import { imagenAncho, medirRazon } from '@/lib/media';
+	import type { MediaItem } from '@/lib/types';
+
+	const ANCHO_VISOR = 1600;
+	const lista = document.getElementById('instalaciones-lista')!;
+
+	const lightbox = new PhotoSwipeLightbox({
+		gallery: '#instalaciones-lista',
+		children: 'a',
+		pswpModule: () => import('photoswipe'),
+		bgOpacity: 0.95,
+		showHideAnimationType: 'zoom',
+		wheelToZoom: true,
+		paddingFn: () => ({ top: 56, bottom: 96, left: 0, right: 0 }),
+		closeTitle: 'Cerrar (Esc)',
+		zoomTitle: 'Acercar',
+		arrowPrevTitle: 'Fotografía anterior',
+		arrowNextTitle: 'Fotografía siguiente',
+		errorMsg: 'No se pudo cargar la fotografía',
+	});
+	// Título y descripción de la foto abierta (solo si el panel los trae).
+	lightbox.on('uiRegister', () => {
+		const pswp = lightbox.pswp!;
+		pswp.ui!.registerElement({
+			name: 'pie',
+			order: 9,
+			isButton: false,
+			appendTo: 'root',
+			onInit: (caja) => {
+				caja.className = 'pointer-events-none absolute inset-x-0 bottom-0 p-4 text-center text-white';
+				pswp.on('change', () => {
+					const d = pswp.currSlide?.data.element?.dataset;
+					caja.replaceChildren();
+					if (d?.titulo) caja.append(el('p', 'font-display text-lg font-bold', d.titulo));
+					if (d?.descripcion) caja.append(el('p', 'mx-auto max-w-2xl text-base text-white/80', d.descripcion));
+				});
+			},
+		});
+	});
+	lightbox.init();
+
+	function tarjeta(m: MediaItem, i: number, total: number) {
+		const titulo = limpio(m.titulo ?? '');
+		const descripcion = limpio(m.descripcion ?? '');
+		const li = el('li', 'w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]');
+
+		const a = el('a', 'group block aspect-[4/3] cursor-zoom-in overflow-hidden rounded-2xl bg-white/10 focus-visible:outline-dorado');
+		a.href = imagenAncho(m.url, ANCHO_VISOR);
+		a.target = '_blank';
+		a.rel = 'noopener';
+		a.setAttribute('aria-label', `Ver en grande: ${titulo || `fotografía ${i + 1} de ${total}`}`);
+		a.dataset.titulo = titulo;
+		a.dataset.descripcion = descripcion;
+		const medidas = (razon: number) => {
+			a.dataset.pswpWidth = String(ANCHO_VISOR);
+			a.dataset.pswpHeight = String(Math.round(ANCHO_VISOR * razon));
+		};
+		medidas(0.75);
+		medirRazon(m.url).then(medidas);
+
+		const img = el('img', 'h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none');
+		img.src = imagenAncho(m.url, 800);
+		img.alt = m.alt || titulo || 'Instalaciones del Colegio Jesús Romero Flores';
+		img.loading = i < 3 ? 'eager' : 'lazy';
+		img.decoding = 'async';
+		a.append(img);
+		li.append(a);
+
+		if (titulo) li.append(el('h2', 'mt-3 font-display text-lg font-bold leading-snug text-white', titulo));
+		if (descripcion) li.append(el('p', 'mt-1 text-base leading-snug text-white/80 [text-wrap:pretty]', descripcion));
+		return li;
+	}
+
+	function aviso(texto: string) {
+		lista.hidden = true;
+		lista.replaceChildren();
+		const p = document.getElementById('instalaciones-aviso')!;
+		p.textContent = texto;
+		p.hidden = false;
+	}
+
+	entradaPortada();
+	api
+		.getInstalaciones()
+		.then((d) => {
+			const fotos = (d.galeria_instalaciones ?? []).filter((m) => m.url);
+			if (!fotos.length) return aviso('Pronto publicaremos las fotografías de nuestras instalaciones.');
+			lista.replaceChildren(...fotos.map((m, i) => tarjeta(m, i, fotos.length)));
+		})
+		.catch(() => aviso('No pudimos cargar las fotografías. Inténtalo más tarde.'))
+		.finally(() => lista.setAttribute('aria-busy', 'false'));
+</script>
