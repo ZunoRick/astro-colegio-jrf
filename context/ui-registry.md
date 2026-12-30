@@ -71,7 +71,8 @@ Clases de componente sobre los tokens. Se usan igual en `.astro` y en `.tsx`.
 | SectionError | `ui/SectionError.tsx` | Aviso local + "Intentar de nuevo" (`onRetry`) |
 | Vacio | `ui/Vacio.tsx` | Marcador `[data-vacio]` |
 | Flecha | `ui/Flecha.astro` | SVG de flecha para `.enlace` |
-| Foto | `ui/Foto.astro` | Imagen local: `<picture>` con AVIF prioritario y WebP de respaldo (`avif`, `webp`, `alt` + atributos de `<img>`). Usar para todo activo de `assets/img/` |
+| Foto | `ui/Foto.astro` | Imagen local: `<picture>` con AVIF prioritario y WebP de respaldo (`avif`, `webp`, `alt` + atributos de `<img>`). Usar para todo activo de `assets/img/` (salvo logo y escudo) |
+| Logo, Escudo | `ui/Logo.astro`, `ui/Escudo.astro` + `lib/marca.ts` | Imagen desde `/api/contenido/logo` (heráldico) y `/api/contenido/escudo` (sello con Leo); `alt`, `width`, `height` obligatorios. Vacío, error o imagen rota: `escudo.webp` / `escudoJRF.webp` local |
 
 ## Layout compartido (`src/components/layout/`)
 
@@ -113,16 +114,16 @@ Componentes `.astro` con `<script>` TypeScript (sin React por ahora). Colores so
 | --- | --- | --- |
 | BaseLayout | `layouts/BaseLayout.astro` | `<html lang="es-MX">`, SEO básico, fuentes, enlace "Saltar al contenido", Header + `<main id="contenido">` + Footer |
 | Página 404 | `pages/404.astro` + `public/.htaccess` | Centrada sobre blanco: `<picture>` (avif + webp de `assets/img/404.*`), h1 azul, texto, botón dorado "Ir al inicio". Entrada GSAP con `matchMedia` |
-| Header | `components/layout/Header.astro` | Barra sticky `bg-azul-oscuro`; escudo + nombre, 5 enlaces con subrayado que se dibuja y `aria-current`, botón dorado "Inscripciones"; menú móvil con `aria-expanded` y `Esc` |
-| Footer | `components/layout/Footer.astro` | Marca + navegación + **contacto desde `/api/contenido/contacto`** (dirección con enlace a mapa, teléfono, WhatsApp, correo, horarios, redes solo si hay URL). Esqueleto → datos; error → enlace a `/contacto`; sin datos → columna oculta |
-| Hero | `components/home/Hero.astro` | Diseño v1: fondo azul, escudo con anillos, h1, CTAs, cifras de `historia.estadisticas` (ocultas si no hay). Entrada GSAP + bucles de ambiente + parallax del mouse; salida ligada al scroll. Todo en `matchMedia` (reduced-motion) |
+| Header | `components/layout/Header.astro` | Barra sticky `bg-azul-oscuro`; `Logo` + nombre, 5 enlaces con subrayado que se dibuja y `aria-current`, botón dorado "Inscripciones"; menú móvil con `aria-expanded` y `Esc` |
+| Footer | `components/layout/Footer.astro` | `Escudo` + nombre + navegación + **contacto desde `/api/contenido/contacto`** (dirección con enlace a mapa, teléfono, WhatsApp, correo, horarios, redes solo si hay URL). Esqueleto → datos; error → enlace a `/contacto`; sin datos → columna oculta |
+| Hero | `components/home/Hero.astro` | Diseño v1: fondo azul, `Escudo` con anillos, h1, CTAs, cifras de `historia.estadisticas` (ocultas si no hay). Entrada GSAP + bucles de ambiente + parallax del mouse; salida ligada al scroll. Todo en `matchMedia` (reduced-motion) |
 | HeroGaleria | `components/home/HeroGaleria.astro` | `#galeria`: mosaico de las fotos de `hero[]` (1 / 2 / 3 / +3 fotos), apertura con `clip-path` y parallax por scroll, zoom 1.03 al hover. Sin fotos o con error → sección oculta |
 | PorQueElegir | `components/home/PorQueElegir.astro` | `#bienvenida`: Leo (flotado, burbuja con vaivén) + `por_que_elegir` (etiqueta, título, subtítulo, 4 tarjetas con emoji, CTA si `cta_texto`). Fondo `azul-suave` |
 | VideoRecorrido | `components/home/VideoRecorrido.astro` + `lib/media.ts` | `#recorrido`: marco 16:9 con video ambiental (muted, loop), póster ligero, botón play/pausa. Oculta si `video[]` vacío. Ancho completo, 16:9 con tope de 78 vh. Título de respaldo si viene "". Variantes Cloudinary 720/1280 por URL |
 | Valores | `components/home/Valores.astro` | `#valores`: `valores` (etiqueta, título, subtítulo, 4 tarjetas con ícono Iconify o emoji). Fondo `gris` |
-| Historia | `components/home/Historia.astro` | `#historia`: `historia` (título + acento, párrafos, checklist, CTA) + escudo y dato destacado |
+| Historia | `components/home/Historia.astro` | `#historia`: `historia` (título + acento, párrafos, checklist, CTA) + `Escudo` y dato destacado |
 | GaleriaColegio | `components/home/GaleriaColegio.astro` | `#galeria-colegio`: mosaico de `galeria_colegio[]` (1/5/9 fotos) + visor PhotoSwipe. Fondo `azul-suave`, título `azul` |
-| Testimonios | `components/home/Testimonios.astro` | `#testimonios`: slides horizontales + `<dialog>` de formulario con estrellas. Fondo `azul-oscuro`, título blanco, etiqueta y botón dorados, tarjetas blancas. Oculta si no hay datos. `TODO(backend)` |
+| Testimonios | `components/home/Testimonios.astro` | `#testimonios`: slides horizontales + `<dialog>` de formulario con estrellas. Fondo `azul-oscuro`, título blanco, etiqueta y botón dorados, tarjetas blancas. Sin datos: muestra mensaje de vacío (no se oculta); error de carga: aviso. |
 | Toast | `lib/toast.ts` + `#toaster` (BaseLayout) | `mostrarToast(msg, {tipo: 'exito'\|'error'\|'info'})`; popover (queda sobre `<dialog>`), cierre manual, pausa al hover |
 | BannerModal | `components/home/BannerModal.astro` | `<dialog>` nativo con `banners[]`: imagen + panel (insignia "Aviso importante", título, descripción, botón si hay `enlace`), barra inferior con "Cerrar" y navegación si hay varios. Se abre **en cada carga**; entrada/salida con GSAP |
 
@@ -130,6 +131,14 @@ Componentes `.astro` con `<script>` TypeScript (sin React por ahora). Colores so
 | Aviso de privacidad | `components/legal/AvisoTexto.astro` (texto único) + `components/legal/AvisoModal.astro` (`<dialog>` en `/inscripciones`) + `pages/aviso-de-privacidad.astro` | En el formulario se abre en modal (pedido del usuario: no perder la atención); la página queda para el resto del sitio y sin JS. Datos desde `/api/contenido/contacto` con respaldo de `lib/colegio.ts`. Fuente: jrf-site `context/aviso-privacidad.md` |
 | Contacto | `pages/contacto.astro` + `components/contacto/FormContacto.astro` | Tarjetas de dato (ícono + rótulo) desde `getContacto()`, redes solo con URL, iframe de Google Maps con `coordenadas` + enlace «Cómo llegar». Error → datos de respaldo + aviso. Formulario (nombre, email, teléfono y asunto opcionales, mensaje) → `api.enviarContacto` (POST `/api/contacto`, solo manda correo, no se guarda); honeypot `sitio_web`; errores 422 bajo cada campo; éxito con toast |
 | Íconos | `components/ui/icons/iconos.ts` (catálogo `ICONOS`, `crearIcono`, `svgIcono`) + `Icono.astro` | Único lugar donde se declaran paths SVG de trazo: cerrar, menú, chevron, flecha, check, estrella, contacto (dirección, teléfono, WhatsApp, correo, horario), redes y avisos (éxito, error, info). Plantillas: `<Icono nombre="cerrar" class="h-5 w-5" grosor={2.5} />`; scripts: `crearIcono(nombre, { clase })`. Los de `valores` siguen en Iconify (vienen del admin) |
+
+| Nosotros | `pages/nosotros.astro` + `components/nosotros/` (`Portada`, `MisionVision`, `Personal`) | Portada a dos columnas (texto + foto 4:3; sin foto, `Escudo`), misión/visión en tarjetas blancas sobre `azul`, personal en tarjetas 4:5 centradas sobre `azul-suave`. Campo vacío → se oculta su bloque |
+| Instalaciones | `pages/instalaciones.astro` + `components/instalaciones/Galeria.astro` | Sección `azul` con todas las fotos (1 / 2 / 3 columnas, filas centradas), título y descripción bajo la foto si vienen; visor PhotoSwipe con pie. Sin fotos o error → mensaje (la página no queda vacía) |
+| Servicios | `pages/servicios.astro` + `components/servicios/Servicios.astro` | Intro (texto + cartel), clases (3 col, `azul-suave`), extraescolares (4 col, `azul`), comedor. Carteles `aspect-video` con `object-contain` + visor PhotoSwipe. Sección sin datos → oculta; error → aviso bajo el h1 |
+| Invitacion | `components/ui/Invitacion.astro` | Cierre de página con botón dorado a `/contacto` |
+| BotonWhatsapp | `components/layout/BotonWhatsapp.astro` (en `BaseLayout`) | Flotante abajo a la derecha, `z-40`, en todas las páginas. `api.getWhatsapp()` + `enlaceWhatsapp()` de `lib/telefono.ts` (antepone 52 a 10 dígitos). Sin número o con error → oculto |
+
+Compartido: `lib/entrada.ts` (`entradaPortada()`, entrada única de `[data-entrada]`), `medirRazon` en `lib/media.ts`, `styles/photoswipe.css` (paleta del visor).
 
 Librería: `lib/api.ts` (cliente único + `getInicio()` deduplicado), `lib/types.ts`, `lib/colegio.ts` (enlaces de navegación compartidos).
 

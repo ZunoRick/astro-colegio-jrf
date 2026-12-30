@@ -17,6 +17,7 @@
 --color-gris:          #F4F4F4;
 --color-texto:         #1A1A1A;
 --color-error:         #B91C1C;
+--color-whatsapp:      #128C4A;
 ```
 
 ### Roles de cada color
@@ -33,6 +34,7 @@
 | `--color-gris` | Neutro superficie | Fondos neutros, separadores suaves |
 | `--color-texto` | **Texto base** | Cuerpo de texto y titulares sobre fondos claros |
 | `--color-error` | Error de formulario | Mensajes y borde de campo inválido; nunca como acento |
+| `--color-whatsapp` | Botón flotante de WhatsApp | Solo ese botón, con ícono blanco |
 
 **Reglas de uso**
 - **Azul = estructura y marca. Dorado = acción y realce.** No inviertas los roles (el dorado no es fondo de página; el azul no es el color de todos los botones).

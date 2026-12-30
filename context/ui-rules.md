@@ -19,7 +19,7 @@ Cómo se ve y se siente el sitio. Estas reglas, junto con `ui-tokens.md`, define
 - **Formas muy redondeadas** (16–24px). Tarjetas, botones, badges: nada de esquinas duras.
 - **Botones con sombra sólida inferior** (`0 5px 0 <tono oscuro>`), que se levantan en hover (`translateY(-2px)`). Ver el patrón en `ui-tokens.md`.
 - **Franja diagonal azul/dorado de "obra"** como acento de marca (ver `ui-tokens.md`).
-- **Mascota Leo** (`src/assets/img/mascota.png`) como recurso de calidez/ilustración; el **escudo** (`src/assets/img/escudo.webp`) en cabecera y pie.
+- **Mascota Leo** (`src/assets/img/mascota.png`) como recurso de calidez/ilustración; el **logo** (`ui/Logo`, heráldico) en cabecera y el **escudo** (`ui/Escudo`, sello con Leo) en hero y pie; ambos desde la API.
 - **Animaciones suaves**: flotación (mascota), giro lento (engranajes), desplazamiento de la franja. Sutiles, en bucle, y **siempre** con `prefers-reduced-motion`. Orquesta vía `gsap-core`.
   - _Decisión del cliente (2026-11-14, rama `feat/layout-base`):_ se restauran las animaciones de v1 —
     resplandores, puntos, arcos y escudo flotando en el hero, flotado de Leo y vaivén de la burbuja—

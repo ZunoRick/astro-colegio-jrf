@@ -14,6 +14,11 @@
 
 **Activos de marca** (`src/assets/img/`): `escudo.webp` / `escudo.avif` (escudo, cabecera/pie), `escudoJRF.webp` (escudo circular grande), `mascota.png` (Leo), `mascota-obra.png` (Leo en obra; solo en `main`). Fotos reales del colegio: `DSC_*.webp`, `img1-4.jpg`. Video: `src/assets/video/` (sin versionar).
 
+> **Logo y escudo vienen de la API** (`ui/Logo`, `ui/Escudo`; nombres como en el panel):
+> **logo** = heráldico con el libro (`/api/contenido/logo`, respaldo `escudo.webp`);
+> **escudo** = sello circular con Leo (`/api/contenido/escudo`, respaldo `escudoJRF.webp`).
+> Los archivos locales dicen lo contrario en su nombre: no deduzcas el mapeo de ahí.
+
 > Nota: el escudo lleva "1917" por el legado del nombre (Jesús Romero Flores, constituyente de 1917), **no** por el año de fundación, que es **1988**. Usa "Desde 1988" en textos.
 
 ## Qué es

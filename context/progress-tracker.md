@@ -22,7 +22,7 @@ Decisión del cliente: de las maquetas se eligió **`test/Ai-solution-v1` como r
 - ✅ Valores / Pilares (`Valores.astro`, íconos con `iconify-icon`; emoji si no hay ":")
 - ✅ Video de recorrido (ancho completo, 16:9 con tope de 78 vh) (`VideoRecorrido.astro`): variantes móvil/escritorio/póster derivadas en `lib/media.ts`, carga diferida con IntersectionObserver, sin autoplay con reduced-motion/ahorro de datos. Falta verificar en navegador (Network a 390/1440)
 - ✅ Historia (`Historia.astro`) y galería del colegio (`GaleriaColegio.astro`, visor con **PhotoSwipe**: gestos, pellizco, zoom, teclado; proporciones medidas con miniatura de 120 px)
-- 🟨 Testimonios (**sección desactivada** desde 2026-12-09) (`Testimonios.astro`): slides con scroll-snap + modal con formulario (nombre, correo, estrellas, opinión). `TODO(backend)`: GET y POST sin contrato; hoy datos de ejemplo solo en dev y envío simulado (`api.getTestimonios` / `api.enviarTestimonio`). En producción sin datos la sección se oculta
+- 🟨 Testimonios (**sección habilitada** 2026-12-17) (`Testimonios.astro`): slides con scroll-snap + modal con formulario (nombre, correo, estrellas, opinión). Conectada a la API (`GET/POST /api/testimonios`; POST: `nombre, email, comentario, puntuacion`, queda pendiente de aprobación; 422 por campo, 429 5/min). Sin aprobados la sección muestra mensaje de vacío ("Aún no hay opiniones publicadas") + CTA; error de carga muestra aviso.
 - ✅ Toast global reutilizable (`lib/toast.ts` + `#toaster` en `BaseLayout`): `mostrarToast(msg, {tipo})` para Contacto y Preinscripción
 - ✅ Página 404 (`pages/404.astro`) + `public/.htaccess` (`ErrorDocument`). Falta comprobar en el hosting real
 - ⬜ Gate completo de `design-taste-frontend`, pasada de `impeccable` y registro de waivers (solo se verificó con capturas a 1440 y 390)
@@ -32,7 +32,12 @@ Decisión del cliente: de las maquetas se eligió **`test/Ai-solution-v1` como r
 - 🟨 Inscripciones, pendiente: **revisión legal del aviso (BORRADOR) antes de producción**, confirmar razón social en el panel, gate completo y pasada de `impeccable`, prueba en móvil real
 - ✅ Contacto: formulario (`FormContacto`, POST `/api/contacto`, solo envía correo; honeypot `sitio_web`; 422/429/502) junto a datos y mapa
 - ⬜ Contacto, pendiente: enlazar el aviso de privacidad en el formulario (hoy no lo enlaza) y probarlo de extremo a extremo con Laravel local
-- ⬜ Páginas Nosotros, Servicios, Instalaciones
+- 🟨 Logo y escudo desde la API (2026-12-28): `ui/Logo` (heráldico: Header, construccion) y `ui/Escudo` (sello con Leo: Hero, Historia, Footer, Nosotros) desde `/api/contenido/logo` y `/escudo`; respaldo local si la petición falla o `url` viene vacía. Verificado contra el backend desplegado desde `localhost:4321`. Pendiente: CORS de producción; en el backend local las dos imágenes dan 404 en Cloudinary (volver a subirlas).
+- 🟨 Nosotros (`/nosotros`, 2026-12-23): historia + foto de equipo (sin foto: escudo), misión/visión, personal administrativo, cierre a Contacto. Contrato de `/api/contenido/nosotros` confirmado
+- 🟨 Instalaciones (`/instalaciones`, 2026-12-23): mosaico de `galeria_instalaciones` + visor PhotoSwipe con título y descripción. Sin vídeos todavía (el backend solo trae galería)
+- ⬜ Nosotros e Instalaciones, pendiente: probar con fotos reales (hoy el backend local no tiene imágenes; se probó con datos falsos), gate de `design-taste-frontend` (solo `copy-lint` 0/0 y capturas a 1440 y 390), prueba en móvil real y despliegue del backend (rama `develop`, sin desplegar)
+- 🟨 Servicios (`/servicios`, 2026-12-28): intro, clases, actividades extraescolares y comedor desde `/api/contenido/servicios`; carteles 16:9 sin recorte con visor PhotoSwipe. `astro build` y `copy-lint` 0/0; capturas 1440 y 390 con la API real
+- ⬜ Servicios, pendiente: corregir en el panel carteles cruzados (Regularización ↔ Tareas dirigidas; "Lenguaje de señas" tiene el cartel de Terapia de Lenguaje) y textos ("Ingles", "sicologica"); gate completo, `impeccable`, prueba en móvil real (visor incluido). La API no trae talleres
 
 ### Decisiones de esta rama
 
@@ -49,6 +54,7 @@ Decisión del cliente: de las maquetas se eligió **`test/Ai-solution-v1` como r
 - 2026-11-14 — Gate de `design-taste-frontend` sobre Inicio (dev server, `--kind service`): 86 → 56 FAIL en 3 rondas, **`GATE: OPEN`**. 5 waivers en `.taste-skill/waivers.json` (carrusel de testimonios pedido por el cliente; teléfono y coordenadas reales; par de botones de marca). Abiertos: estructura de pantallas del hero/`#galeria` (heredados), `effect-kind` (ScrollTrigger en hero/PQE/HeroGaleria), `.pswp:focus` (CSS de PhotoSwipe), footer a 0.5 pantallas. Las 5 secciones nuevas ya no usan reveals por scroll. `impeccable detect`: 0 hallazgos.
 - 2026-11-14 — Contenido a corregir en el panel: "valores,desarrollar", "cadaalumno", "lamano" (por_que_elegir).
 - 2026-11-14 — Pie: "desde 1988" (v1 decía 1985).
+- 2026-12-17 — Testimonios habilitada; eliminados los testimonios de prueba (`lib/mocks.ts` borrado). Arreglo vacío → mensaje visible, ya no se oculta la sección (excepción acordada con el cliente a la regla de ocultar secciones vacías).
 - 2026-12-09 — Testimonios comentada en `pages/index.astro` hasta que exista el backend para registrarlos. El componente se conserva; para reactivarla, descomentar `<Testimonios />` y conectar `api.getTestimonios` / `api.enviarTestimonio`.
 
 ---
@@ -101,6 +107,7 @@ Lo de abajo describe la v2. Es una **maqueta por aprobar**, no el sitio final.
 - 🟨 Servicios — maquetada; forma de datos provisional; contenido de ejemplo
 - 🟨 Instalaciones — maquetada con las 12 fotos reales; forma de datos provisional
 - ✅ Contacto (`pages/contacto.astro`) — datos de `/api/contenido/contacto` (dirección, teléfonos, WhatsApp, correos, horarios, redes si hay URL) + mapa incrustado con `coordenadas`; tres estados; sin datos → respaldo de `lib/colegio.ts`
+- ✅ Botón flotante de WhatsApp en todas las páginas — `/api/contenido/whatsapp` (2026-12-23). Falta capturar el número en el panel
 
 Verificadas con `copy-lint` y capturas a 1440 y 390. **No** pasaron por el gate completo.
 
@@ -165,7 +172,7 @@ _Necesitan respuesta del cliente o del backend antes de dar Inicio por terminado
 
 _Lo que impide avanzar (normalmente `TODO(backend)`)._
 
-- Rutas y forma de datos de Nosotros / Servicios / Instalaciones.
+- CORS del backend solo permite `http://localhost:4321`: falta el dominio de producción (`https://colegiojesusromero.edu.mx`; comprobado 2026-12-28 en el backend desplegado).
 - ~~Forma del slot `video` de Inicio~~ (resuelto 2026-11-14).
 - Endpoint de testimonios (GET/POST) sin contrato.
 - Preinscripción: el endpoint debe estar desplegado en el backend de `PUBLIC_API_URL`, con CORS y correo configurados.

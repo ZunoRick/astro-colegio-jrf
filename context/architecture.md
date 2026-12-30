@@ -179,10 +179,13 @@ export const api = {
 | --- | --- | --- | --- |
 | `/api/contenido/inicio` | GET | **Confirmado** | `hero[]`, `video[]`, `banners[]`, `por_que_elegir`, `valores`, `historia`, `galeria_colegio[]` |
 | `/api/contenido/contacto` | GET | **Confirmado** | `institucional`, `correo_principal`, `telefono_principal`, `whatsapp`, `direccion`, `direccion_completa`, `coordenadas`, `horarios[]`, `redes` |
+| `/api/contenido/logo` | GET | **Confirmado** (2026-12-28) | `{url}`: logo institucional (heráldico). Cloudinary `f_auto,q_auto`, sin `alt` ni medidas; `""` sin imagen |
+| `/api/contenido/escudo` | GET | **Confirmado** (2026-12-28) | `{url}`: escudo del colegio (sello circular con Leo). Misma forma que `logo` |
+| `/api/contenido/whatsapp` | GET | **Confirmado** (2026-12-23) | `{whatsapp: string}`; `""` sin número capturado |
 | `/home` | GET | _Ruta antigua del contexto_ | Sustituida por `/api/contenido/inicio` |
-| `/nosotros` | GET | `TODO(backend)` | directivos, profesores |
-| `/servicios` | GET | `TODO(backend)` | clases, talleres, after class |
-| `/instalaciones` | GET | `TODO(backend)` | galerías (imagen/video) |
+| `/api/contenido/nosotros` | GET | **Confirmado** (2026-12-23) | `historia`, `mision`, `vision`, `equipo{id,url,descripcion}`, `personal_administrativo[{id,url,nombre,puesto}]`. Textos sin capturar `""`; sin foto `id: null`, `url: ""`; 404 sin contenido |
+| `/api/contenido/servicios` | GET | **Confirmado** (2026-12-28) | `intro{id,url,titulo,descripcion}`, `clases[]`, `afterschool[]` (misma forma), `comedor{id,url,descripcion}`. Imágenes = carteles 16:9 con texto |
+| `/api/contenido/instalaciones` | GET | **Confirmado** (2026-12-23) | `galeria_instalaciones: MediaItem[]` (ordenada desde el panel, puede ser `[]`); 404 sin contenido de Nosotros. Sin vídeos por ahora |
 | `/api/preinscripciones` | POST | **Confirmado** (2026-12-10, forma en `lib/types.ts`) | Pide `acepta_aviso: true`; CURP única por ciclo. 201 `{folio, pdf{nombre, contenido_base64}\|null, correo_url}` · 422 `errors` con notación de punto · 429 (5/min por IP). POST a `correo_url` envía el PDF adjunto por correo, no un enlace (3/h, caduca en 24 h) |
 | `/api/contacto` | POST | **Confirmado** (forma en `lib/types.ts`, `ContactoInput`) | Envía el mensaje al correo del colegio; no se guarda. Campo `sitio_web` (honeypot) debe ir vacío. 201 · 422 `errors` · 429 · 502 si falla el correo |
 | testimonios | GET | `TODO(backend)` | `Testimonio[]` (`nombre`, `calificacion` 1–5, `opinion`). Hoy: ejemplos solo en dev; en producción `[]` y la sección se oculta |
