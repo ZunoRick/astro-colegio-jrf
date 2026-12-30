@@ -142,4 +142,3 @@ Compartido: `lib/entrada.ts` (`entradaPortada()`, entrada única de `[data-entra
 
 Librería: `lib/api.ts` (cliente único + `getInicio()` deduplicado), `lib/types.ts`, `lib/colegio.ts` (enlaces de navegación compartidos).
 
-Pendientes de v1 por portar a esta versión: Pilares (`valores`), video (`video[]`), Sobre nosotros (`historia`), galería del colegio (`galeria_colegio[]`). Ver `progress-tracker.md`.

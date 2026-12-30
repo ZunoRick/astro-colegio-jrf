@@ -55,7 +55,7 @@ Decisión del cliente: de las maquetas se eligió **`test/Ai-solution-v1` como r
 - 2026-11-14 — Contenido a corregir en el panel: "valores,desarrollar", "cadaalumno", "lamano" (por_que_elegir).
 - 2026-11-14 — Pie: "desde 1988" (v1 decía 1985).
 - 2026-12-17 — Testimonios habilitada; eliminados los testimonios de prueba (`lib/mocks.ts` borrado). Arreglo vacío → mensaje visible, ya no se oculta la sección (excepción acordada con el cliente a la regla de ocultar secciones vacías).
-- 2026-12-09 — Testimonios comentada en `pages/index.astro` hasta que exista el backend para registrarlos. El componente se conserva; para reactivarla, descomentar `<Testimonios />` y conectar `api.getTestimonios` / `api.enviarTestimonio`.
+- 2026-12-09 — Testimonios comentada en `pages/index.astro` hasta que existiera el backend (**superado** el 2026-12-17).
 
 ---
 
@@ -155,12 +155,12 @@ _Necesitan respuesta del cliente o del backend antes de dar Inicio por terminado
 6. **Altura del video en pantallas muy grandes:** 16:9 con tope de 78 vh; ajustar si se ve recortado.
 
 **Con backend**
-7. **Testimonios:** ruta y forma del GET; contrato del POST; si los envíos pasan por **moderación** (el modal promete "la revisaremos antes de publicarla"); validación y límites; **antispam** (honeypot/captcha/rate limit); respuestas de error por campo.
+7. ~~**Testimonios:** contrato del GET y POST, moderación, límites, antispam y errores por campo~~ (resuelto: `/api/testimonios`, con aprobación previa, honeypot y 429; ver `architecture.md`).
 8. **Correo en testimonios y formularios:** qué se guarda, quién lo ve y **aviso de privacidad** (LFPDPPP) enlazado en los tres formularios (testimonio, contacto, preinscripción).
 9. **Variantes de video en Cloudinary:** hoy se piden por URL (`w_720`, `w_1280`, póster) y cada transformación nueva cuenta contra la cuota. Valorar que el backend las **pre-genere** (eager) o confirmar que la cuota lo permite.
 10. **`alt` en `galeria_colegio[]` y `hero[]`:** vienen `""`; el sitio usa un texto genérico. Pedir al admin campo `alt` obligatorio.
 11. **Textos del admin con errores:** "valores,desarrollar", "cadaalumno", "lamano" en `por_que_elegir`. Corregir en el panel.
-12. **Endpoints de Nosotros, Servicios e Instalaciones:** rutas y forma (ver Bloqueos).
+12. ~~**Endpoints de Nosotros, Servicios e Instalaciones**~~ (resuelto 2026-12-28; ver `architecture.md`).
 
 **Técnicas**
 13. **Íconos Iconify en runtime:** `iconify-icon` pide cada ícono a `api.iconify.design`. Decidir si se acepta (CDN externo, privacidad, CSP) o se embeben los íconos usados.
@@ -172,14 +172,12 @@ _Necesitan respuesta del cliente o del backend antes de dar Inicio por terminado
 
 _Lo que impide avanzar (normalmente `TODO(backend)`)._
 
-- CORS del backend solo permite `http://localhost:4321`: falta el dominio de producción (`https://colegiojesusromero.edu.mx`; comprobado 2026-12-28 en el backend desplegado).
+- **CORS pendiente de configurar:** el backend solo permite `http://localhost:4321`; falta el dominio de producción (`https://colegiojesusromero.edu.mx`; comprobado 2026-12-28 en el backend desplegado).
 - ~~Forma del slot `video` de Inicio~~ (resuelto 2026-11-14).
-- Endpoint de testimonios (GET/POST) sin contrato.
 - Preinscripción: el endpoint debe estar desplegado en el backend de `PUBLIC_API_URL`, con CORS y correo configurados.
 - Mecanismo de publicación de `dist/` y CORS de producción.
 - Valor de `PUBLIC_API_URL` **definitivo**: hoy apunta al hosting de pruebas (`deeppink-seal-392113.hostingersite.com`); se espera el dominio correcto. Está horneado en el bundle: hay que reconstruir al cambiarlo. Verificar CORS del dominio de producción.
 - Fotos que faltan: retratos de directivos y docentes, fachada, alumnos en clase, talleres en curso.
-- Textos reales de Nosotros y Servicios (hoy son de ejemplo en `lib/mocks.ts`).
 
 ## Decisiones abiertas
 

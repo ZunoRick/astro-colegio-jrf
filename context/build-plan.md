@@ -58,9 +58,9 @@ Objetivo: cerrar el ciclo completo con datos reales antes de escalar.
 
 Para cada una: confirmar endpoint y forma con backend → tipos → método de API → página → islas → skills → registro. (Ver "patrón por página" en `architecture.md`.)
 
-- [ ] **Nosotros** (`/nosotros`) — directivos y profesores. `TODO(backend)`: endpoint + forma.
-- [ ] **Nuestros Servicios** (`/servicios`) — clases, talleres, after class. `TODO(backend)`.
-- [ ] **Instalaciones** (`/instalaciones`) — galerías imagen/video. `TODO(backend)`.
+- [x] **Nosotros** (`/nosotros`) — historia, misión, visión y personal desde `/api/contenido/nosotros`.
+- [x] **Nuestros Servicios** (`/servicios`) — clases, extraescolares y comedor desde `/api/contenido/servicios`.
+- [x] **Instalaciones** (`/instalaciones`) — galería de imágenes desde `/api/contenido/instalaciones` (sin video todavía).
 - [x] **Contacto** (`/contacto`) — datos desde `/api/contenido/contacto`, mapa y formulario (POST `/api/contacto`).
 
 ## Fase 3 — Inscripciones (formulario → PDF)
@@ -84,9 +84,9 @@ Para cada una: confirmar endpoint y forma con backend → tipos → método de A
 
 ## Pendientes de confirmar con backend (`TODO(backend)`)
 
-1. Rutas exactas de `/nosotros`, `/servicios`, `/instalaciones` (las de inicio y contacto ya están confirmadas: `/api/contenido/inicio` y `/api/contenido/contacto`).
-2. Forma de la data de Nosotros, Servicios e Instalaciones.
+1. ~~Rutas de Nosotros, Servicios e Instalaciones~~ — **resuelto** (`/api/contenido/<pagina>`).
+2. ~~Forma de la data de Nosotros, Servicios e Instalaciones~~ — **resuelto** (ver `lib/types.ts`).
 3. ~~Forma del slot `video`~~ — **resuelto (2026-11-14):** `{id, url, titulo, descripcion}` con MP4 de Cloudinary. Variantes móvil/escritorio/póster las deriva el sitio (`lib/media.ts`).
-3b. Endpoint de **testimonios** (GET y POST), moderación y tratamiento del correo. Ver `progress-tracker.md` §Decisiones abiertas.
-4. Contrato del POST de preinscripción y forma de la respuesta con el PDF.
-5. Mecanismo de publicación de `dist/` (git + `git pull` o subida directa) y origen(es) a permitir en CORS.
+3b. ~~Endpoint de testimonios~~ — **resuelto** (`/api/testimonios`). Falta definir el tratamiento del correo.
+4. ~~Contrato del POST de preinscripción~~ — **resuelto** (ver `architecture.md`).
+5. Mecanismo de publicación de `dist/` (git + `git pull` o subida directa). **CORS de producción pendiente de configurar.**

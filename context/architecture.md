@@ -188,8 +188,8 @@ export const api = {
 | `/api/contenido/instalaciones` | GET | **Confirmado** (2026-12-23) | `galeria_instalaciones: MediaItem[]` (ordenada desde el panel, puede ser `[]`); 404 sin contenido de Nosotros. Sin vídeos por ahora |
 | `/api/preinscripciones` | POST | **Confirmado** (2026-12-10, forma en `lib/types.ts`) | Pide `acepta_aviso: true`; CURP única por ciclo. 201 `{folio, pdf{nombre, contenido_base64}\|null, correo_url}` · 422 `errors` con notación de punto · 429 (5/min por IP). POST a `correo_url` envía el PDF adjunto por correo, no un enlace (3/h, caduca en 24 h) |
 | `/api/contacto` | POST | **Confirmado** (forma en `lib/types.ts`, `ContactoInput`) | Envía el mensaje al correo del colegio; no se guarda. Campo `sitio_web` (honeypot) debe ir vacío. 201 · 422 `errors` · 429 · 502 si falla el correo |
-| testimonios | GET | `TODO(backend)` | `Testimonio[]` (`nombre`, `calificacion` 1–5, `opinion`). Hoy: ejemplos solo en dev; en producción `[]` y la sección se oculta |
-| testimonios | POST | `TODO(backend)` | recibe `NuevoTestimonio` (`nombre`, `correo`, `calificacion`, `opinion`). Hoy: éxito simulado en `api.enviarTestimonio` |
+| `/api/testimonios` | GET | **Confirmado** (forma en `lib/types.ts`, `Testimonio`) | Solo aprobados, del más reciente al más antiguo; puede ser `[]`. `id`, `nombre`, `comentario`, `puntuacion` 0–5, `fecha` `Y-m-d` o `null`. El correo nunca viene |
+| `/api/testimonios` | POST | **Confirmado** (`NuevoTestimonio`) | `nombre`, `email`, `comentario`, `puntuacion` (entero 0–5), `sitio_web` (honeypot, vacío). Queda pendiente de aprobación. 201 · 422 `errors` · 429 (5/min por IP) |
 
 > **Utilidades de cliente** (sin red): `lib/media.ts` deriva variantes de entrega de Cloudinary a partir de
 > la URL de la API (`variantesVideo` → móvil 720 px ≈ 7.5 MB, escritorio 1280 px ≈ 13.8 MB, póster `so_0`;
@@ -252,7 +252,7 @@ export interface VideoItem {
   descripcion: string;  // puede venir "" → se oculta
 }
 
-// Testimonio / NuevoTestimonio: TODO(backend) — hoy solo existen en lib/types.ts como propuesta de UI.
+// Testimonio / NuevoTestimonio: contrato confirmado, ver `lib/types.ts`.
 
 export interface HomeData {
   hero: MediaItem[];
@@ -282,4 +282,4 @@ Heurística: si el string **contiene `":"`** es un nombre Iconify; si no, es emo
 - **Verificación en navegador:** el gate de `design-taste-frontend` corre sobre la página **compilada** (`--start dist/index.html --root dist`); reconstruye antes de cada corrida.
 - **No hay Node en el servidor** → se publica `dist/` (según el flujo del proyecto: git + `git pull` o subida directa). Confirma el mecanismo antes de publicar.
 - **`PUBLIC_API_URL`** se **hornea en el bundle** al compilar. Para producción, apunta a la API de producción (usa `.env` / `.env.production`). No commitees valores sensibles.
-- **CORS:** verifica que el origen del sitio esté permitido por el backend de producción.
+- **CORS (pendiente de configurar en el backend):** hoy solo permite `http://localhost:4321`; falta `https://colegiojesusromero.edu.mx`.

@@ -51,7 +51,7 @@ Depende de la rama:
   `.astro` con datos fijos, Outfit + PT Sans, `src/lib/wordpress.js`. **No es referencia de patrones.**
 - **`test/Ai-solution-v2`** — maqueta que **sí** sigue este contexto: 6 páginas, islas React,
   `lib/api.ts` con modo maqueta (datos de `lib/mocks.ts` mientras no haya `PUBLIC_API_URL`).
-- **`feat/layout-base`** — **versión efectiva en desarrollo** (nace de `main`, 2026-11-14). Decisión del
+- **`feat/layout-base`** — **versión efectiva** (nació de `main`, 2026-11-14; su trabajo ya está en `main` y la rama ya no existe). Decisión del
   cliente: el **diseño visual de referencia es el de `test/Ai-solution-v1`** (Outfit + PT Sans, escudo en
   el hero, mascota, animaciones suaves de v1); la **arquitectura sigue siendo la de `context/`** (cliente
   único `lib/api.ts`, `PUBLIC_API_URL`, contenido en cliente, tres estados). Se desarrolla **por fases**;
