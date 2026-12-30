@@ -1,0 +1,186 @@
+---
+// h1 estático + intro, clases, actividades extraescolares y comedor desde /api/contenido/servicios.
+// Las imágenes son carteles 16:9 con texto: se muestran completas y se amplían con PhotoSwipe.
+const hueco = 'aspect-video animate-pulse rounded-2xl';
+---
+
+<div id="servicios">
+	<section class="bg-white" aria-labelledby="servicios-titulo">
+		<div class="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 py-16 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:py-24">
+			<div>
+				<h1
+					data-entrada
+					id="servicios-titulo"
+					class="mb-6 font-display text-4xl font-extrabold leading-tight tracking-tight text-azul [text-wrap:balance] lg:text-5xl"
+				>
+					Nuestros servicios
+				</h1>
+				<div id="servicios-intro" aria-live="polite" aria-busy="true">
+					<div class="animate-pulse space-y-3" aria-hidden="true">
+						<div class="h-4 w-full rounded bg-azul/10"></div>
+						<div class="h-4 w-11/12 rounded bg-azul/10"></div>
+						<div class="h-4 w-2/3 rounded bg-azul/10"></div>
+					</div>
+				</div>
+			</div>
+			<div id="servicios-portada" class={`${hueco} bg-azul/10`}></div>
+		</div>
+	</section>
+
+	<section id="clases" class="bg-azul-suave" aria-labelledby="clases-titulo">
+		<div class="mx-auto w-full max-w-7xl px-6 py-16 lg:py-24">
+			<h2 id="clases-titulo" class="mb-10 font-display text-3xl font-extrabold leading-tight text-azul lg:text-4xl">
+				Clases
+			</h2>
+			<ul class="flex flex-wrap justify-center gap-x-6 gap-y-10">
+				{[0, 1, 2].map(() => <li class={`${hueco} w-full bg-azul/10 md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]`} aria-hidden="true" />)}
+			</ul>
+		</div>
+	</section>
+
+	<section id="extraescolares" class="bg-azul" aria-labelledby="extraescolares-titulo">
+		<div class="mx-auto w-full max-w-7xl px-6 py-16 lg:py-24">
+			<h2 id="extraescolares-titulo" class="mb-10 font-display text-3xl font-extrabold leading-tight text-white [text-wrap:balance] lg:text-4xl">
+				Actividades extraescolares
+			</h2>
+			<ul class="flex flex-wrap justify-center gap-x-4 gap-y-10">
+				{[0, 1, 2, 3].map(() => <li class={`${hueco} w-full bg-white/10 sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]`} aria-hidden="true" />)}
+			</ul>
+		</div>
+	</section>
+
+	<section id="comedor" class="bg-azul-suave" aria-labelledby="comedor-titulo">
+		<div class="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 py-16 lg:grid-cols-[3fr_2fr] lg:gap-16 lg:py-24">
+			<div id="comedor-cartel" class={`${hueco} order-2 bg-azul/10 lg:order-1`}></div>
+			<div class="order-1 lg:order-2">
+				<h2 id="comedor-titulo" class="mb-6 font-display text-3xl font-extrabold leading-tight text-azul lg:text-4xl">
+					Comedor escolar
+				</h2>
+				<div id="comedor-texto"></div>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	import PhotoSwipeLightbox from 'photoswipe/lightbox';
+	import 'photoswipe/style.css';
+	import '@/styles/photoswipe.css';
+	import { api } from '@/lib/api';
+	import { el, limpio } from '@/lib/dom';
+	import { entradaPortada } from '@/lib/entrada';
+	import { imagenAncho, medirRazon } from '@/lib/media';
+	import type { Servicio } from '@/lib/types';
+
+	const ANCHO_VISOR = 1600;
+	const $ = (id: string) => document.getElementById(id)!;
+	const intro = $('servicios-intro');
+
+	const lightbox = new PhotoSwipeLightbox({
+		gallery: '#servicios',
+		children: 'a[data-pswp-width]',
+		pswpModule: () => import('photoswipe'),
+		bgOpacity: 0.95,
+		showHideAnimationType: 'zoom',
+		wheelToZoom: true,
+		closeTitle: 'Cerrar (Esc)',
+		zoomTitle: 'Acercar',
+		arrowPrevTitle: 'Imagen anterior',
+		arrowNextTitle: 'Imagen siguiente',
+		errorMsg: 'No se pudo cargar la imagen',
+	});
+	lightbox.init();
+
+	/** Párrafos según los saltos de línea del panel. */
+	const parrafos = (texto: string, clase: string) =>
+		(texto ?? '')
+			.split(/\n+/)
+			.map(limpio)
+			.filter(Boolean)
+			.map((p) => el('p', `mb-3 [text-wrap:pretty] last:mb-0 ${clase}`, p));
+
+	function cartel(url: string, nombre: string, ancho: number, perezosa = true) {
+		const a = el('a', 'group block aspect-video cursor-zoom-in overflow-hidden rounded-2xl');
+		a.href = imagenAncho(url, ANCHO_VISOR);
+		a.target = '_blank';
+		a.rel = 'noopener';
+		a.setAttribute('aria-label', `Ver en grande: ${nombre}`);
+		const medidas = (razon: number) => {
+			a.dataset.pswpWidth = String(ANCHO_VISOR);
+			a.dataset.pswpHeight = String(Math.round(ANCHO_VISOR * razon));
+		};
+		medidas(9 / 16);
+		medirRazon(url).then(medidas);
+
+		const img = el('img', 'h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none');
+		img.src = imagenAncho(url, ancho);
+		img.alt = nombre;
+		if (perezosa) img.loading = 'lazy';
+		img.decoding = 'async';
+		a.append(img);
+		return a;
+	}
+
+	/** Lista de tarjetas; sin elementos se oculta la sección entera. */
+	function lista(idSeccion: string, items: Servicio[], anchos: string, titulo: string, texto: string) {
+		const seccion = $(idSeccion);
+		const visibles = (items ?? []).filter((s) => s.url || limpio(s.titulo ?? ''));
+		if (!visibles.length) return void (seccion.hidden = true);
+		seccion.querySelector('ul')!.replaceChildren(
+			...visibles.map((s) => {
+				const nombre = limpio(s.titulo ?? '');
+				// El panel admite títulos en minúscula ("música").
+				const rotulo = nombre.charAt(0).toLocaleUpperCase('es-MX') + nombre.slice(1);
+				const li = el('li', `w-full ${anchos}`);
+				if (s.url) li.append(cartel(s.url, rotulo || 'Servicio del colegio', 800));
+				if (rotulo) li.append(el('h3', `mt-4 font-display text-xl font-bold leading-snug ${titulo}`, rotulo));
+				li.append(...parrafos(s.descripcion, `mt-2 text-base leading-relaxed ${texto}`));
+				return li;
+			}),
+		);
+	}
+
+	function ocultarListas() {
+		for (const id of ['clases', 'extraescolares', 'comedor']) $(id).hidden = true;
+		$('servicios-portada').hidden = true;
+	}
+
+	entradaPortada();
+	api
+		.getServicios()
+		.then((d) => {
+			intro.replaceChildren(...parrafos(d.intro?.descripcion, 'text-lg leading-relaxed text-texto/80'));
+
+			const portada = $('servicios-portada');
+			if (d.intro?.url) {
+				portada.className = '';
+				portada.replaceChildren(cartel(d.intro.url, limpio(d.intro.titulo ?? '') || 'Servicios del colegio', 1200, false));
+			} else portada.hidden = true;
+
+			lista('clases', d.clases, 'md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]', 'text-azul', 'text-texto/80');
+			lista('extraescolares', d.afterschool, 'sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]', 'text-white', 'text-white/85');
+
+			const texto = parrafos(d.comedor?.descripcion ?? '', 'text-lg leading-relaxed text-texto/80');
+			const marco = $('comedor-cartel');
+			if (!d.comedor?.url && !texto.length) return void ($('comedor').hidden = true);
+			$('comedor-texto').replaceChildren(...texto);
+			if (d.comedor.url) {
+				marco.className = 'order-2 lg:order-1';
+				marco.replaceChildren(cartel(d.comedor.url, 'Comedor escolar', 1200));
+			} else marco.hidden = true;
+		})
+		.catch(() => {
+			intro.replaceChildren(
+				el('p', 'text-lg leading-relaxed text-texto/80', 'No pudimos cargar esta información. Inténtalo más tarde o escríbenos desde la página de Contacto.'),
+			);
+			ocultarListas();
+		})
+		.finally(() => intro.setAttribute('aria-busy', 'false'));
+</script>
+
+<style>
+	/* El enlace de un cartel sobre azul necesita foco dorado. */
+	#extraescolares :global(a:focus-visible) {
+		outline-color: var(--color-dorado);
+	}
+</style>
