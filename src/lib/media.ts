@@ -38,3 +38,13 @@ export function imagenAncho(url: string, ancho: number): string {
 	if (!m) return url;
 	return `${m[1]}q_auto,f_auto,w_${ancho}/${m[2].replace(TRANSFORMACION, '')}`;
 }
+
+/** Proporción alto/ancho medida con una miniatura de pocos KB (PhotoSwipe la necesita); 0.75 si falla. */
+export function medirRazon(url: string): Promise<number> {
+	return new Promise((ok) => {
+		const i = new Image();
+		i.onload = () => ok(i.naturalWidth ? i.naturalHeight / i.naturalWidth : 0.75);
+		i.onerror = () => ok(0.75);
+		i.src = imagenAncho(url, 120);
+	});
+}

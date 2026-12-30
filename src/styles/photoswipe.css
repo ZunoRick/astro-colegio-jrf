@@ -1,0 +1,16 @@
+/* PhotoSwipe con la paleta del sitio */
+.pswp {
+	--pswp-bg: var(--color-azul-oscuro);
+	--pswp-icon-color: #fff;
+	--pswp-icon-color-secondary: var(--color-azul-oscuro);
+}
+.pswp:focus,
+.pswp__icn:focus,
+.pswp__button:focus-visible {
+	outline: 3px solid var(--color-dorado);
+	outline-offset: -3px;
+}
+.pswp__counter {
+	font-family: var(--font-display);
+	font-size: 0.875rem;
+}

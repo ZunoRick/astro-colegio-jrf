@@ -30,9 +30,10 @@
 <script>
 	import PhotoSwipeLightbox from 'photoswipe/lightbox';
 	import 'photoswipe/style.css';
+	import '@/styles/photoswipe.css';
 	import { api } from '@/lib/api';
 	import { el } from '@/lib/dom';
-	import { imagenAncho } from '@/lib/media';
+	import { imagenAncho, medirRazon } from '@/lib/media';
 
 	const ALT = 'Fotografía del Colegio Jesús Romero Flores';
 	const ANCHO_VISOR = 1600;
@@ -62,16 +63,6 @@
 		errorMsg: 'No se pudo cargar la fotografía',
 	});
 	lightbox.init();
-
-	/** PhotoSwipe necesita las proporciones: se miden con una versión diminuta (pocos KB). */
-	function medir(url: string): Promise<number> {
-		return new Promise((ok) => {
-			const i = new Image();
-			i.onload = () => ok(i.naturalWidth ? i.naturalHeight / i.naturalWidth : 0.75);
-			i.onerror = () => ok(0.75);
-			i.src = imagenAncho(url, 120);
-		});
-	}
 
 	// La primera foto, grande; las demás, uniformes. Se recorta a 1, 5 o 9 fotos para que el mosaico cierre sin huecos.
 	const ESPACIO = 'col-span-2 lg:row-span-2';
@@ -113,29 +104,10 @@
 			if (base.length === 0) return seccion?.setAttribute('hidden', '');
 			const lista = cabida(base.length);
 			const fotos: Foto[] = await Promise.all(
-				base.slice(0, lista).map(async (m) => ({ url: m.url, alt: m.alt || m.titulo || ALT, razon: await medir(m.url) })),
+				base.slice(0, lista).map(async (m) => ({ url: m.url, alt: m.alt || m.titulo || ALT, razon: await medirRazon(m.url) })),
 			);
 			pintar(fotos);
 		})
 		.catch(() => seccion?.setAttribute('hidden', ''))
 		.finally(() => grid?.setAttribute('aria-busy', 'false'));
 </script>
-
-<style is:global>
-	/* PhotoSwipe con la paleta del sitio */
-	.pswp {
-		--pswp-bg: var(--color-azul-oscuro);
-		--pswp-icon-color: #fff;
-		--pswp-icon-color-secondary: var(--color-azul-oscuro);
-	}
-	.pswp:focus,
-	.pswp__icn:focus,
-	.pswp__button:focus-visible {
-		outline: 3px solid var(--color-dorado);
-		outline-offset: -3px;
-	}
-	.pswp__counter {
-		font-family: var(--font-display);
-		font-size: 0.875rem;
-	}
-</style>
