@@ -3,8 +3,7 @@
 // Cuando el sitio real esté listo, se sustituye este index por el de Inicio.
 // Los activos van en public/assets/  →  se referencian como /assets/...
 import Foto from '@/components/ui/Foto.astro';
-import escudoAvif from '@/assets/img/escudo.avif';
-import escudoWebp from '@/assets/img/escudo.webp';
+import Logo from '@/components/ui/Logo.astro';
 import leoAvif from '@/assets/img/mascota-obra.avif';
 import leoWebp from '@/assets/img/mascota-obra.webp';
 
@@ -41,9 +40,7 @@ const asuntoRecorrido = encodeURIComponent(
 		<div class="page">
 			<!-- Cabecera -->
 			<header class="header">
-				<Foto
-					avif={escudoAvif}
-					webp={escudoWebp}
+				<Logo
 					class="escudo"
 					alt="Escudo del Colegio Jesús Romero Flores"
 					width={58}
@@ -119,9 +116,7 @@ const asuntoRecorrido = encodeURIComponent(
 			<footer class="footer">
 				<div class="footer__grid">
 					<div class="footer__col">
-						<Foto
-							avif={escudoAvif}
-							webp={escudoWebp}
+						<Logo
 							class="footer__escudo"
 							alt="Escudo del Colegio Jesús Romero Flores"
 							width={62}

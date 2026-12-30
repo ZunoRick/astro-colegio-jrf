@@ -1,22 +1,18 @@
 ---
-import Foto from '@/components/ui/Foto.astro';
-import escudoAvif from '@/assets/img/escudoJRF.avif';
-import escudoWebp from '@/assets/img/escudoJRF.webp';
+import Escudo from '@/components/ui/Escudo.astro';
 import { enlaces, cta, aviso } from '@/lib/colegio';
 
 const year = new Date().getFullYear();
 ---
 
-<footer id="footer" class="bg-azul-oscuro pb-8 pt-16 text-white">
+<footer id="footer" class="bg-azul-oscuro pb-24 pt-16 text-white">
 	<div class="mx-auto max-w-7xl px-6">
 		<div
 			class="grid gap-10 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-4"
 		>
 			<div class="lg:col-span-2">
 				<div class="mb-5 flex items-center gap-3">
-					<Foto
-						avif={escudoAvif}
-						webp={escudoWebp}
+					<Escudo
 						alt=""
 						width={56}
 						height={56}
@@ -100,6 +96,7 @@ const year = new Date().getFullYear();
 </footer>
 
 <script>
+	import { enlaceWhatsapp } from '@/lib/telefono';
 	import { api } from '@/lib/api';
 	import { crearIcono, type NombreIcono } from '@/components/ui/icons/iconos';
 	import type { ContactoData } from '@/lib/types';
@@ -164,7 +161,7 @@ const year = new Date().getFullYear();
 			);
 		}
 		if (d.whatsapp) {
-			filas.push(item('💬', enlace(`WhatsApp ${d.whatsapp}`, `https://wa.me/${soloDigitos(d.whatsapp)}`, true)));
+			filas.push(item('💬', enlace(`WhatsApp ${d.whatsapp}`, enlaceWhatsapp(d.whatsapp), true)));
 		}
 		if (d.correo_principal) {
 			filas.push(item('✉️', enlace(d.correo_principal, `mailto:${d.correo_principal}`)));

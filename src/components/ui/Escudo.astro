@@ -1,0 +1,22 @@
+---
+// Escudo del colegio (sello circular con Leo), desde /api/contenido/escudo. Acepta los atributos de <img>.
+import type { HTMLAttributes } from 'astro/types';
+import respaldo from '@/assets/img/escudoJRF.webp';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src'> {
+	alt: string;
+	width: number;
+	height: number;
+}
+
+const { loading = 'lazy', decoding = 'async', ...attrs } = Astro.props;
+// Píxel transparente: reserva el hueco mientras responde la API.
+const VACIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+---
+
+<img src={VACIO} data-marca="escudo" data-respaldo={respaldo.src} loading={loading} decoding={decoding} {...attrs} />
+
+<script>
+	import { pintarMarca } from '@/lib/marca';
+	pintarMarca('escudo');
+</script>
