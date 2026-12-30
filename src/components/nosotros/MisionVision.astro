@@ -1,0 +1,46 @@
+---
+const bloques = [
+	{ id: 'mision', titulo: 'Misión' },
+	{ id: 'vision', titulo: 'Visión' },
+];
+---
+
+<section id="mision-vision" class="bg-azul" aria-label="Misión y visión">
+	<div class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 py-16 md:flex-row lg:py-24">
+		{
+			bloques.map((b) => (
+				<article id={`tarjeta-${b.id}`} class="flex-1 rounded-3xl bg-white p-8 shadow-xl shadow-azul-oscuro/20 lg:p-10">
+					<h2 class="mb-4 flex items-center gap-3 font-display text-2xl font-extrabold text-azul">
+						<span class="h-8 w-1.5 rounded-full bg-dorado" aria-hidden="true" />
+						{b.titulo}
+					</h2>
+					<p id={`texto-${b.id}`} class="text-lg leading-relaxed text-texto/80 [text-wrap:pretty]">
+						<span class="block h-20 animate-pulse rounded-xl bg-azul-suave" aria-hidden="true" />
+					</p>
+				</article>
+			))
+		}
+	</div>
+</section>
+
+<script>
+	import { api } from '@/lib/api';
+	import { limpio } from '@/lib/dom';
+
+	const seccion = document.getElementById('mision-vision')!;
+
+	api
+		.getNosotros()
+		.then((d) => {
+			let visibles = 0;
+			for (const clave of ['mision', 'vision'] as const) {
+				const texto = limpio(d[clave] ?? '');
+				if (texto) {
+					document.getElementById(`texto-${clave}`)!.textContent = texto;
+					visibles++;
+				} else document.getElementById(`tarjeta-${clave}`)!.hidden = true;
+			}
+			if (!visibles) seccion.hidden = true;
+		})
+		.catch(() => (seccion.hidden = true));
+</script>

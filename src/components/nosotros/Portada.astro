@@ -1,0 +1,94 @@
+---
+// h1 estático + historia y foto del equipo desde /api/contenido/nosotros. Sin foto: escudo.
+import Escudo from '@/components/ui/Escudo.astro';
+---
+
+<section class="overflow-x-clip bg-white" aria-labelledby="nosotros-titulo">
+	<div
+		class="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24"
+	>
+		<div>
+			<p data-entrada class="mb-3 font-display text-sm font-semibold uppercase tracking-[0.2em] text-azul-claro">
+				Desde 1988
+			</p>
+			<h1
+				data-entrada
+				id="nosotros-titulo"
+				class="mb-6 font-display text-4xl font-extrabold leading-tight tracking-tight text-azul [text-wrap:balance] lg:text-5xl"
+			>
+				Nuestra historia
+			</h1>
+			<div id="nosotros-historia" class="max-w-xl" aria-live="polite" aria-busy="true">
+				<div class="animate-pulse space-y-3" aria-hidden="true">
+					<div class="h-4 w-full rounded bg-azul/10"></div>
+					<div class="h-4 w-11/12 rounded bg-azul/10"></div>
+					<div class="h-4 w-4/5 rounded bg-azul/10"></div>
+					<div class="h-4 w-2/3 rounded bg-azul/10"></div>
+				</div>
+			</div>
+		</div>
+
+		<div id="nosotros-escudo" class="relative mx-auto w-full max-w-sm" hidden>
+			<div class="absolute inset-0 scale-110 rounded-full bg-azul-suave" aria-hidden="true"></div>
+			<Escudo alt="Escudo del Colegio Jesús Romero Flores" width={420} height={420} class="relative h-auto w-full object-contain drop-shadow-xl" />
+		</div>
+
+		<figure id="nosotros-equipo" class="relative mx-auto w-full max-w-xl">
+			<div class="relative">
+				<div class="absolute inset-0 translate-x-3 translate-y-3 rounded-3xl bg-azul-suave" aria-hidden="true"></div>
+				<div id="nosotros-equipo-marco" class="relative aspect-[4/3] animate-pulse overflow-hidden rounded-3xl bg-azul/10"></div>
+			</div>
+			<figcaption id="nosotros-equipo-pie" class="mt-6 text-texto/80 [text-wrap:pretty]" hidden></figcaption>
+		</figure>
+	</div>
+</section>
+
+<script>
+	import { api } from '@/lib/api';
+	import { el, limpio } from '@/lib/dom';
+	import { entradaPortada } from '@/lib/entrada';
+	import { imagenAncho } from '@/lib/media';
+	import type { NosotrosData } from '@/lib/types';
+
+	const $ = (id: string) => document.getElementById(id)!;
+	const historia = $('nosotros-historia');
+
+	function sinFoto() {
+		$('nosotros-equipo').hidden = true;
+		$('nosotros-escudo').hidden = false;
+	}
+
+	function aviso(texto: string) {
+		historia.replaceChildren(el('p', 'text-lg leading-relaxed text-texto/80', texto));
+		sinFoto();
+	}
+
+	function pintar(d: NosotrosData) {
+		// Un párrafo por salto de línea (así llega del panel).
+		const parrafos = (d.historia ?? '').split(/\n+/).map(limpio).filter(Boolean);
+		historia.replaceChildren(
+			...parrafos.map((p) => el('p', 'mb-4 text-lg leading-relaxed text-texto/80 [text-wrap:pretty] last:mb-0', p)),
+		);
+
+		if (!d.equipo?.url) return sinFoto();
+		const descripcion = limpio(d.equipo.descripcion ?? '');
+		const img = el('img', 'h-full w-full object-cover');
+		img.src = imagenAncho(d.equipo.url, 1200);
+		img.alt = descripcion || 'Equipo del Colegio Jesús Romero Flores';
+		const marco = $('nosotros-equipo-marco');
+		marco.classList.remove('animate-pulse');
+		marco.replaceChildren(img);
+		if (descripcion) {
+			const pie = $('nosotros-equipo-pie');
+			pie.textContent = descripcion;
+			pie.hidden = false;
+		}
+	}
+
+	entradaPortada();
+	api
+		.getNosotros()
+		.then(pintar)
+		.catch(() => aviso('No pudimos cargar esta información. Inténtalo más tarde o escríbenos desde la página de Contacto.'))
+		.finally(() => historia.setAttribute('aria-busy', 'false'));
+</script>

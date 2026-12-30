@@ -1,0 +1,59 @@
+---
+// Personal administrativo. Filas centradas: cualquier cantidad cierra sin huecos raros.
+---
+
+<section id="personal" class="bg-azul-suave" aria-labelledby="personal-titulo">
+	<div class="mx-auto w-full max-w-7xl px-6 py-16 lg:py-24">
+		<h2 id="personal-titulo" class="mb-10 font-display text-3xl font-extrabold leading-tight text-azul [text-wrap:balance] lg:text-4xl">
+			Personal administrativo
+		</h2>
+		<ul id="personal-lista" class="flex flex-wrap justify-center gap-4 lg:gap-6" aria-busy="true">
+			{
+				[0, 1, 2, 3].map(() => (
+					<li class="aspect-[3/4] w-[calc(50%-0.5rem)] animate-pulse rounded-3xl bg-azul/10 md:w-60" aria-hidden="true" />
+				))
+			}
+		</ul>
+	</div>
+</section>
+
+<script>
+	import { api } from '@/lib/api';
+	import { el, limpio } from '@/lib/dom';
+	import { imagenAncho } from '@/lib/media';
+	import type { Integrante } from '@/lib/types';
+
+	const seccion = document.getElementById('personal')!;
+	const lista = document.getElementById('personal-lista')!;
+
+	function tarjeta(p: Integrante) {
+		const nombre = limpio(p.nombre ?? '');
+		const puesto = limpio(p.puesto ?? '');
+		const li = el('li', 'w-[calc(50%-0.5rem)] overflow-hidden rounded-3xl bg-white shadow-md shadow-azul-oscuro/10 md:w-60');
+		if (p.url) {
+			const img = el('img', 'aspect-[4/5] w-full bg-azul/10 object-cover');
+			img.src = imagenAncho(p.url, 600);
+			img.alt = nombre || puesto;
+			img.loading = 'lazy';
+			img.decoding = 'async';
+			li.append(img);
+		}
+		if (nombre || puesto) {
+			const pie = el('div', 'p-4');
+			if (nombre) pie.append(el('h3', 'font-display text-lg font-bold leading-snug text-azul', nombre));
+			if (puesto) pie.append(el('p', 'mt-1 text-base leading-snug text-texto/80', puesto));
+			li.append(pie);
+		}
+		return li;
+	}
+
+	api
+		.getNosotros()
+		.then((d) => {
+			const personas = (d.personal_administrativo ?? []).filter((p) => p.url || p.nombre);
+			if (!personas.length) return void (seccion.hidden = true);
+			lista.replaceChildren(...personas.map(tarjeta));
+		})
+		.catch(() => (seccion.hidden = true))
+		.finally(() => lista.setAttribute('aria-busy', 'false'));
+</script>
