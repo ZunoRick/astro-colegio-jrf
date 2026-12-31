@@ -79,6 +79,6 @@ Fuera de alcance en este proyecto: el panel administrativo, la generación del P
 
 ## Estado
 
-Backend ya sirve el contenido de **Inicio** (`/home`) con la forma documentada en `architecture.md`.
+Al 2026-12-30 las seis páginas están funcionales en `main` sobre la API de Laravel. Quedan para publicar: CORS del dominio de producción, `PUBLIC_API_URL` definitiva y la verificación del aviso legal por parte de negocio.
 
-El repo contiene una **versión anterior (legado)**: landing de una sola página con componentes `.astro` de datos fijos y un cliente para WordPress. Esa versión **no** sigue esta arquitectura y se reemplaza siguiendo `build-plan.md`, empezando por Inicio como slice de validación completo. Detalle del legado en `ui-registry.md` §Legado; estado por tarea en `progress-tracker.md`.
+La versión anterior (legado, WordPress) se está reemplazando; detalle en `ui-registry.md` §Legado y estado por tarea en `progress-tracker.md`.

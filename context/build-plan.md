@@ -42,13 +42,8 @@ Plan por fases. Principio rector: **construye una sección real de punta a punta
 Objetivo: cerrar el ciclo completo con datos reales antes de escalar.
 
 - [x] `src/pages/index.astro` — cáscara estática (SEO, `<h1>`, header, footer) _(en `feat/layout-base`)_.
-- [ ] `Hero` (`client:load`) con sus **3 estados** y una animación GSAP simple (reduced-motion ok).
-- [ ] Validar contra la API real `/home`: fetch tipado → estados → render → animación → `astro build`.
-- [ ] Si el ciclo completo funciona, replicar el patrón en el resto de Inicio:
-  - [ ] `Banners` (`client:visible`) — `enlace===""` → no clickeable.
-  - [ ] `PorQueElegir` (`client:visible`) — grid de `beneficios` (ícono = emoji), CTA si `cta_texto!==""`.
-  - [ ] `Valores` (`client:visible`) — grid de `items` (ícono = Iconify).
-  - [ ] `VideoSection` (`client:visible`) — oculta si `video === []`.
+- [x] Hero y resto de secciones de Inicio, con sus estados (hechas como `.astro` + `<script>`, sin islas React).
+- [x] Inicio validado contra la API real y en navegador, escritorio y móvil (2026-12-30).
 - [ ] Plan de la página con `design-taste-frontend` **antes** de maquetar (tipo de página, copy, fotografías, pantallas).
 - [ ] Pasada de componentes (`interface-design`), animación (`gsap-core`), feel (`emil-design-eng`), gate (`design-taste-frontend`), cierre (`impeccable`).
 - [ ] Retirar los componentes de legado que Inicio sustituye (ver `ui-registry.md` §Legado).
@@ -78,7 +73,7 @@ Para cada una: confirmar endpoint y forma con backend → tipos → método de A
 - [ ] Revisión de accesibilidad (headings, foco, teclado, contraste, reduced-motion).
 - [ ] Rendimiento (imágenes con aspect-ratio, hidratación mínima, sin CLS).
 - [ ] `PUBLIC_API_URL` de producción; verificar CORS.
-- [ ] `astro build` limpio → publicar `dist/` según el flujo del proyecto.
+- [ ] `npm run build` limpio → subir `dist/` a mano desde el gestor de archivos (ver `architecture.md` §Build y despliegue).
 
 ---
 
@@ -89,4 +84,4 @@ Para cada una: confirmar endpoint y forma con backend → tipos → método de A
 3. ~~Forma del slot `video`~~ — **resuelto (2026-11-14):** `{id, url, titulo, descripcion}` con MP4 de Cloudinary. Variantes móvil/escritorio/póster las deriva el sitio (`lib/media.ts`).
 3b. ~~Endpoint de testimonios~~ — **resuelto** (`/api/testimonios`). Falta definir el tratamiento del correo.
 4. ~~Contrato del POST de preinscripción~~ — **resuelto** (ver `architecture.md`).
-5. Mecanismo de publicación de `dist/` (git + `git pull` o subida directa). **CORS de producción pendiente de configurar.**
+5. ~~Mecanismo de publicación de `dist/`~~ — **resuelto (2026-12-30):** subida manual. **CORS de producción pendiente de configurar.**

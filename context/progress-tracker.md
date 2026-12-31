@@ -6,11 +6,22 @@ Leyenda: ⬜ pendiente · 🟨 en progreso · ✅ hecho
 
 ---
 
-## Versión efectiva — rama `feat/layout-base` (desde 2026-11-14)
+## Versión efectiva — en `main` (diseño de `test/Ai-solution-v1`)
 
-Decisión del cliente: de las maquetas se eligió **`test/Ai-solution-v1` como referencia de diseño** (Outfit + PT Sans, escudo en el hero, mascota, animaciones de v1). Se desarrolla **por fases** sobre la arquitectura de `context/` (cliente único `lib/api.ts`, `PUBLIC_API_URL`, contenido en cliente). Esta rama es la que se continúa; v2 queda como referencia de arquitectura.
+Decisión del cliente: de las maquetas se eligió **`test/Ai-solution-v1` como referencia de diseño** (Outfit + PT Sans, escudo en el hero, mascota, animaciones de v1), sobre la arquitectura de `context/` (cliente único `lib/api.ts`, `PUBLIC_API_URL`, contenido en cliente). Se desarrolló en la rama `feat/layout-base`, que ya no existe: su trabajo está en `main`.
 
-### Fase 1 — Layout + Inicio (en curso)
+### Estado por página (2026-12-30, verificado por el usuario)
+
+| Página | Estado | Pendiente |
+| --- | --- | --- |
+| Inicio | ✅ Verificada en web y móvil; video visible en escritorio y móvil; testimonios en producción | — |
+| Nosotros | ✅ Probada y funcional | — |
+| Servicios | ✅ Probada y funcional | Acentos en el panel ("Ingles", "sicologica") |
+| Instalaciones | ✅ Correcta y funcional | — |
+| Inscripciones | ✅ Funcionalidad correcta | Negocio debe verificar el aviso legal |
+| Contacto | ✅ Funcional | El aviso enlazado solo describe la preinscripción; negocio debe revisarlo |
+
+### Detalle por componente
 
 - ✅ `.env` / `.env.example` con `PUBLIC_API_URL=https://deeppink-seal-392113.hostingersite.com` (provisional; ver Bloqueos)
 - ✅ `lib/api.ts` (`getContacto`, `getInicio` deduplicado), `lib/types.ts`, `lib/colegio.ts`, `env.d.ts`
@@ -20,24 +31,24 @@ Decisión del cliente: de las maquetas se eligió **`test/Ai-solution-v1` como r
 - ✅ `BannerModal`: banners de `inicio`, diseño v1, se abre en cada carga
 - ✅ `PorQueElegir` (sección de la mascota): `por_que_elegir`, flotado de Leo y burbuja de v1
 - ✅ Valores / Pilares (`Valores.astro`, íconos con `iconify-icon`; emoji si no hay ":")
-- ✅ Video de recorrido (ancho completo, 16:9 con tope de 78 vh) (`VideoRecorrido.astro`): variantes móvil/escritorio/póster derivadas en `lib/media.ts`, carga diferida con IntersectionObserver, sin autoplay con reduced-motion/ahorro de datos. Falta verificar en navegador (Network a 390/1440)
+- ✅ Video de recorrido (ancho completo, 16:9 con tope de 78 vh) (`VideoRecorrido.astro`): variantes móvil/escritorio/póster derivadas en `lib/media.ts`, carga diferida con IntersectionObserver, sin autoplay con reduced-motion/ahorro de datos. Verificado en navegador, escritorio y móvil (2026-12-30)
 - ✅ Historia (`Historia.astro`) y galería del colegio (`GaleriaColegio.astro`, visor con **PhotoSwipe**: gestos, pellizco, zoom, teclado; proporciones medidas con miniatura de 120 px)
-- 🟨 Testimonios (**sección habilitada** 2026-12-17) (`Testimonios.astro`): slides con scroll-snap + modal con formulario (nombre, correo, estrellas, opinión). Conectada a la API (`GET/POST /api/testimonios`; POST: `nombre, email, comentario, puntuacion`, queda pendiente de aprobación; 422 por campo, 429 5/min). Sin aprobados la sección muestra mensaje de vacío ("Aún no hay opiniones publicadas") + CTA; error de carga muestra aviso.
+- ✅ Testimonios (`Testimonios.astro`): slides con scroll-snap + modal con formulario (nombre, correo, estrellas, opinión). API `GET/POST /api/testimonios` **en producción** (2026-12-30); POST: `nombre, email, comentario, puntuacion`, queda pendiente de aprobación; 422 por campo, 429 5/min. Sin aprobados muestra "Aún no hay opiniones publicadas" + CTA; error de carga muestra aviso.
 - ✅ Toast global reutilizable (`lib/toast.ts` + `#toaster` en `BaseLayout`): `mostrarToast(msg, {tipo})` para Contacto y Preinscripción
 - ✅ Página 404 (`pages/404.astro`) + `public/.htaccess` (`ErrorDocument`). Falta comprobar en el hosting real
-- ⬜ Gate completo de `design-taste-frontend`, pasada de `impeccable` y registro de waivers (solo se verificó con capturas a 1440 y 390)
-- ⬜ Prueba real en móvil del menú, del modal con varios banners y del cierre animado del modal
-- ✅ Inscripciones (`/inscripciones`): campos del formulario anterior del colegio (2026-12-10). Probado en Brave con API falsa (422/429, `pdf` null, correo) y de extremo a extremo con Laravel local (201, PDF descargado, correo aceptado). `copy-lint` 0/0
+- ⬜ Calidad (no bloquea la función): gate completo de `design-taste-frontend`, pasada de `impeccable` y registro de waivers
+- ✅ Móvil: estilos y funcionamiento de Inicio correctos (2026-12-30)
+- ✅ Inscripciones (`/inscripciones`): campos del formulario anterior del colegio (2026-12-10). Probado en Brave con API falsa (422/429, `pdf` null, correo) y de extremo a extremo con Laravel local (201, PDF descargado, correo aceptado). `copy-lint` 0/0. Funcionalidad confirmada (2026-12-30)
 - ✅ Aviso de privacidad (`/aviso-de-privacidad`, versión 2026-12, enlace en el pie) + casilla de consentimiento (`acepta_aviso`). CURP única por ciclo (422 en `alumno.curp`). Probado de extremo a extremo con Laravel local
-- 🟨 Inscripciones, pendiente: **revisión legal del aviso (BORRADOR) antes de producción**, confirmar razón social en el panel, gate completo y pasada de `impeccable`, prueba en móvil real
-- ✅ Contacto: formulario (`FormContacto`, POST `/api/contacto`, solo envía correo; honeypot `sitio_web`; 422/429/502) junto a datos y mapa
-- ⬜ Contacto, pendiente: enlazar el aviso de privacidad en el formulario (hoy no lo enlaza) y probarlo de extremo a extremo con Laravel local
+- ⬜ Inscripciones, pendiente: **negocio debe verificar el aviso legal** (BORRADOR), incluida la razón social
+- ✅ Contacto: formulario (`FormContacto`, POST `/api/contacto`, solo envía correo; honeypot `sitio_web`; 422/429/502) junto a datos y mapa. Funcional (2026-12-30)
+- ✅ Contacto: enlace al aviso de privacidad bajo el botón; abre el mismo modal que Inscripciones (2026-12-30)
+- ⬜ Contacto, pendiente: el texto del aviso solo cubre la preinscripción; negocio debe decidir cómo incluir los datos de contacto
 - 🟨 Logo y escudo desde la API (2026-12-28): `ui/Logo` (heráldico: Header, construccion) y `ui/Escudo` (sello con Leo: Hero, Historia, Footer, Nosotros) desde `/api/contenido/logo` y `/escudo`; respaldo local si la petición falla o `url` viene vacía. Verificado contra el backend desplegado desde `localhost:4321`. Pendiente: CORS de producción; en el backend local las dos imágenes dan 404 en Cloudinary (volver a subirlas).
-- 🟨 Nosotros (`/nosotros`, 2026-12-23): historia + foto de equipo (sin foto: escudo), misión/visión, personal administrativo, cierre a Contacto. Contrato de `/api/contenido/nosotros` confirmado
-- 🟨 Instalaciones (`/instalaciones`, 2026-12-23): mosaico de `galeria_instalaciones` + visor PhotoSwipe con título y descripción. Sin vídeos todavía (el backend solo trae galería)
-- ⬜ Nosotros e Instalaciones, pendiente: probar con fotos reales (hoy el backend local no tiene imágenes; se probó con datos falsos), gate de `design-taste-frontend` (solo `copy-lint` 0/0 y capturas a 1440 y 390), prueba en móvil real y despliegue del backend (rama `develop`, sin desplegar)
-- 🟨 Servicios (`/servicios`, 2026-12-28): intro, clases, actividades extraescolares y comedor desde `/api/contenido/servicios`; carteles 16:9 sin recorte con visor PhotoSwipe. `astro build` y `copy-lint` 0/0; capturas 1440 y 390 con la API real
-- ⬜ Servicios, pendiente: corregir en el panel carteles cruzados (Regularización ↔ Tareas dirigidas; "Lenguaje de señas" tiene el cartel de Terapia de Lenguaje) y textos ("Ingles", "sicologica"); gate completo, `impeccable`, prueba en móvil real (visor incluido). La API no trae talleres
+- ✅ Nosotros (`/nosotros`, 2026-12-23): historia + foto de equipo (sin foto: escudo), misión/visión, personal administrativo, cierre a Contacto. Contrato de `/api/contenido/nosotros` confirmado. Probada y funcional (2026-12-30)
+- ✅ Instalaciones (`/instalaciones`, 2026-12-23): mosaico de `galeria_instalaciones` + visor PhotoSwipe con título y descripción. Sin vídeos (el backend solo trae galería). Correcta y funcional (2026-12-30)
+- ✅ Servicios (`/servicios`, 2026-12-28): intro, clases, actividades extraescolares y comedor desde `/api/contenido/servicios`; carteles 16:9 sin recorte con visor PhotoSwipe. `astro build` y `copy-lint` 0/0. Probada y funcional (2026-12-30)
+- ⬜ Servicios, contenido: acentos en el panel ("Ingles", "sicologica"; seguían en la API el 2026-12-30). La API no trae talleres
 
 ### Decisiones de esta rama
 
@@ -159,7 +170,7 @@ _Necesitan respuesta del cliente o del backend antes de dar Inicio por terminado
 8. **Correo en testimonios y formularios:** qué se guarda, quién lo ve y **aviso de privacidad** (LFPDPPP) enlazado en los tres formularios (testimonio, contacto, preinscripción).
 9. **Variantes de video en Cloudinary:** hoy se piden por URL (`w_720`, `w_1280`, póster) y cada transformación nueva cuenta contra la cuota. Valorar que el backend las **pre-genere** (eager) o confirmar que la cuota lo permite.
 10. **`alt` en `galeria_colegio[]` y `hero[]`:** vienen `""`; el sitio usa un texto genérico. Pedir al admin campo `alt` obligatorio.
-11. **Textos del admin con errores:** "valores,desarrollar", "cadaalumno", "lamano" en `por_que_elegir`. Corregir en el panel.
+11. ~~**Textos pegados en `por_que_elegir`**~~ (resuelto: la API ya no los trae, 2026-12-30).
 12. ~~**Endpoints de Nosotros, Servicios e Instalaciones**~~ (resuelto 2026-12-28; ver `architecture.md`).
 
 **Técnicas**
@@ -172,10 +183,10 @@ _Necesitan respuesta del cliente o del backend antes de dar Inicio por terminado
 
 _Lo que impide avanzar (normalmente `TODO(backend)`)._
 
-- **CORS pendiente de configurar:** el backend solo permite `http://localhost:4321`; falta el dominio de producción (`https://colegiojesusromero.edu.mx`; comprobado 2026-12-28 en el backend desplegado).
+- **CORS pendiente de configurar:** el backend solo permite `http://localhost:4321`; falta el dominio de producción (`https://colegiojesusromero.edu.mx`; comprobado 2026-12-30 en el backend de `PUBLIC_API_URL`).
 - ~~Forma del slot `video` de Inicio~~ (resuelto 2026-11-14).
-- Preinscripción: el endpoint debe estar desplegado en el backend de `PUBLIC_API_URL`, con CORS y correo configurados.
-- Mecanismo de publicación de `dist/` y CORS de producción.
+- Preinscripción en producción: confirmar CORS y correo en el backend definitivo.
+- ~~Mecanismo de publicación de `dist/`~~ (resuelto 2026-12-30: `npm run build` y subida manual desde el gestor de archivos). Sigue el CORS de producción.
 - Valor de `PUBLIC_API_URL` **definitivo**: hoy apunta al hosting de pruebas (`deeppink-seal-392113.hostingersite.com`); se espera el dominio correcto. Está horneado en el bundle: hay que reconstruir al cambiarlo. Verificar CORS del dominio de producción.
 - Fotos que faltan: retratos de directivos y docentes, fachada, alumnos en clase, talleres en curso.
 
@@ -183,7 +194,6 @@ _Lo que impide avanzar (normalmente `TODO(backend)`)._
 
 - (`feat/layout-base`) ¿Se unifica el nombre de la mascota: "Leo" (contexto) o "León JRF" (v1)?
 - (`feat/layout-base`) ¿Fuentes finales: Outfit + PT Sans (v1) o Baloo 2 + Nunito (marca documentada y página en producción)?
-- (`feat/layout-base`) Textos de `por_que_elegir` traen palabras pegadas ("transmitirconocimientos", "cadaalumno", "lamano"): corregir en el panel de administración.
 - (`feat/layout-base`) Textos fijos escritos por el agente en la galería ("Así se vive en JRF", "Un colegio para crecer con orgullo"): confirmar con el colegio.
 - (`feat/layout-base`) El botón de `por_que_elegir.cta_texto` lleva a `/contacto`: ¿o a `/inscripciones`?
 

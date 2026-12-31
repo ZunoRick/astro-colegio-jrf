@@ -280,6 +280,8 @@ Heurística: si el string **contiene `":"`** es un nombre Iconify; si no, es emo
 
 - **Salida estática:** `astro build` genera `dist/` **en local**. `astro.config.mjs` aún no declara `output: 'static'` de forma explícita (es el valor por defecto); decláralo en la Fase 0.
 - **Verificación en navegador:** el gate de `design-taste-frontend` corre sobre la página **compilada** (`--start dist/index.html --root dist`); reconstruye antes de cada corrida.
-- **No hay Node en el servidor** → se publica `dist/` (según el flujo del proyecto: git + `git pull` o subida directa). Confirma el mecanismo antes de publicar.
+- **No hay Node en el servidor** → publicación **manual** (confirmado 2026-12-30): `npm run build` en local (Node ≥ 22.12) y subir el contenido de `dist/` al servidor desde el gestor de archivos del hosting.
+  - Incluir `.htaccess` (archivo oculto; sin él no sale la página 404 propia).
+  - El build de producción lee `.env` / `.env.production`, **no** `.env.development`.
 - **`PUBLIC_API_URL`** se **hornea en el bundle** al compilar. Para producción, apunta a la API de producción (usa `.env` / `.env.production`). No commitees valores sensibles.
 - **CORS (pendiente de configurar en el backend):** hoy solo permite `http://localhost:4321`; falta `https://colegiojesusromero.edu.mx`.
