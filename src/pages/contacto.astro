@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AvisoModal from '@/components/legal/AvisoModal.astro';
 import FormContacto from '@/components/contacto/FormContacto.astro';
 import { colegio } from '@/lib/colegio';
 ---
@@ -86,6 +87,8 @@ import { colegio } from '@/lib/colegio';
 			></p>
 		</div>
 	</section>
+
+	<AvisoModal />
 </BaseLayout>
 
 <script define:vars={{ respaldo: colegio }}>
